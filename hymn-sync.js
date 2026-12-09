@@ -27,7 +27,8 @@ function toast(m){try{if(typeof window.toast==='function')window.toast(m);else c
 function cfg(){var c=(LD().acfg||{});return {
   base:c.base||ACFG.base, ext:c.ext||ACFG.ext,
   pad:(c.pad||ACFG.pad), timing:c.timing||ACFG.timing,
-  cache:ACFG.cache, intro:(c.intro!=null?c.intro:ACFG.intro), outro:(c.outro!=null?c.outro:ACFG.outro)}}
+  cache:ACFG.cache, intro:(c.intro!=null?c.intro:ACFG.intro), outro:(c.outro!=null?c.outro:ACFG.outro),
+  links:c.links||ACFG.links, b64base:c.b64base||ACFG.b64base}}
 function anum(i){var n=String(i+1),p=cfg().pad;while(n.length<p)n='0'+n;return n}
 /* روابط جاهزة (اختياري) — بتاخد الأولوية على مسار الريبو */
 var LINKS={},LINKP=null;

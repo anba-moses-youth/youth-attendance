@@ -433,7 +433,9 @@ try{
     MTG.seed=function(){var n=seedApply();try{render()}catch(e){}alert('اتضاف '+N(n)+' مخدوم');};
     var _grpList=grpList;
     grpList=function(){return _grpList()+'<div style="padding:12px 4px"><button class="btn sec block" onclick="MTG.seed()">🔄 دمج قايمة المخدومين ('+N(SEED.length)+')</button></div>'};
-    if(!(S.members||[]).length){seedApply();try{render()}catch(e){}}
+    function bootSeed(){try{if(!(S.members||[]).length){seedApply();render()}}catch(e){}}
+    if(document.readyState==='complete'){setTimeout(bootSeed,200)}else{window.addEventListener('load',function(){setTimeout(bootSeed,200)})}
+    setTimeout(bootSeed,1500);
   }catch(e){}
   try{render()}catch(e){}
 }catch(e){}

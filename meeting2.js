@@ -416,5 +416,6 @@ try{
   };
   var _go=go;
   go=function(t){M.s=null;M.x=null;M.y=null;M.H=[];_go(t)};
+  try{render()}catch(e){}
 }catch(e){}
 })();

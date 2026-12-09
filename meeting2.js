@@ -958,6 +958,16 @@ try{
       return h.indexOf(mark)>-1?h.replace(mark, extra+tiles+mark):h+extra+tiles;
     };
   }catch(e){}
+
+  /* علامة أوفلاين */
+  try{
+    var ob=document.createElement('div');ob.id='offbadge';
+    ob.style.cssText='position:fixed;top:6px;left:8px;background:#2b2b2b;color:#fff;font-size:12px;font-weight:700;padding:4px 9px;border-radius:9px;z-index:9998;display:none';
+    ob.textContent='⚡ أوفلاين · الداتا بتتحفظ';
+    document.body.appendChild(ob);
+    var upd=function(){ob.style.display=navigator.onLine?'none':'block'};
+    window.addEventListener('online',upd);window.addEventListener('offline',upd);upd();
+  }catch(e){}
   try{render()}catch(e){}
 }catch(e){}
 })();

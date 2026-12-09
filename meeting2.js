@@ -85,7 +85,7 @@ function row(inner){return '<div class="card"><div class="row">'+inner+'</div></
 function hub(){
   var l=load(),cs=sts().filter(function(s){return s.date>=nowISO()})[0]||sts()[4],nf=nextFri();
   var h='<div class="card" style="background:#f2c230">'+
-    '<div class="name" style="font-size:22px">سلسلة ٤٣ Loading ⏳</div>'+
+    '<div class="name" style="font-size:22px">سلسلة ٤٣ ⏳</div>'+
     '<div style="font-size:34px;font-weight:800;line-height:1.1">'+N(l.left)+' يوم</div>'+
     '<div class="sub" style="color:#3a3320">٤٣ يوم ممكن يغيروا حاجة فيك</div>'+
     '<div style="height:12px;background:#ffffff80;border-radius:8px;overflow:hidden;margin-top:10px"><i style="display:block;height:100%;width:'+l.pct+'%;background:#1c1c1c"></i></div>'+
@@ -143,7 +143,7 @@ function segView(){
 /* ---------- المحطات ---------- */
 function stList(){
   var t=nowISO();
-  var h='<div class="card" style="background:#f2c230"><div class="name" style="font-size:22px">محطات ٤٣ Loading</div><div class="sub" style="color:#3a3320">٥ محطات من صوم الميلاد للعيد</div></div>';
+  var h='<div class="card" style="background:#f2c230"><div class="name" style="font-size:22px">محطات ٤٣</div><div class="sub" style="color:#3a3320">٥ محطات من صوم الميلاد للعيد</div></div>';
   h+=sts().slice().sort(function(a,b){return a.date<b.date?-1:1}).map(function(s){
     return '<div class="card" onclick="MTG.stx(\''+s.id+'\')"><div class="row"><div style="font-size:34px">'+s.ic+'</div>'+
       '<div class="grow"><div class="name">'+E(s.n)+'</div><div class="sub">محطة '+N(s.w)+' · '+dfmt(s.date)+(s.g?' · '+E(s.g):'')+'</div></div>'+
@@ -307,7 +307,7 @@ function hit(txt){
 }
 
 /* ---------- التوجيه ---------- */
-var TIT={plan:'خطة الجمعة',st:'محطات ٤٣ Loading',grp:'المجموعات',card:'الكارت والحضور',att:'الحضور'};
+var TIT={plan:'خطة الجمعة',st:'محطات ٤٣',grp:'المجموعات',card:'الكارت والحضور',att:'الحضور'};
 function body(){
   switch(M.s){
     case 'plan':return planView();

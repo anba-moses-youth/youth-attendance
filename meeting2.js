@@ -702,7 +702,7 @@ try{
 
     /* ---- ربط الشاشات ---- */
     TIT.quiz='مسابقة الأسئلة'; TIT.hifz='متابعة الحفظ'; TIT.fu2='الافتقاد'; TIT.resp='مين مسؤول عن مين'; TIT.guide='دليل الخادم'; TIT.search='بحث سريع';
-    var _body=body;
+    var _bodyB1=body;
     body=function(){
       switch(M.s){
         case 'quiz':return quizScr();
@@ -712,11 +712,11 @@ try{
         case 'guide':return guideScr();
         case 'search':return searchScr();
       }
-      return _body();
+      return _bodyB1();
     };
-    var _hub=hub;
+    var _hubB1=hub;
     hub=function(){
-      var h=_hub();
+      var h=_hubB1();
       var X=[['hifz','📖','متابعة الحفظ'],['quiz','❓','مسابقة الأسئلة'],['fu2','📞','الافتقاد'],['resp','🤝','مسؤول عن مين'],['guide','📘','دليل الخادم'],['search','🔎','بحث سريع']];
       var extra='<div class="tiles" style="margin-top:4px">'+X.map(function(x){
         return '<button class="tile" onclick="MTG.o(\''+x[0]+'\')"><div class="emo" style="font-size:64px">'+x[1]+'</div><span>'+x[2]+'</span></button>';
@@ -724,9 +724,9 @@ try{
       var mark='<div class="sub" style="text-align:center;padding:10px">';
       return h.indexOf(mark)>-1?h.replace(mark, extra+mark):h+extra;
     };
-    var _vHome=vHome;
+    var _vHomeB1=vHome;
     vHome=function(){
-      _vHome();
+      _vHomeB1();
       try{
         var m=$('#main'); if(!m||document.getElementById('vcard'))return;
         var v=LDo().verse||{};

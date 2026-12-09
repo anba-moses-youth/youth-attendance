@@ -739,6 +739,89 @@ try{
       }catch(e){}
     };
   }catch(e){}
+  /* ================= ترانيم وألحان ================= */
+  try{
+    var STITLES=["أجمل خدام", "الهنا عظيم", "الرب قريب", "إلى متى", "باب السماء مفتوح", "بالأحضان الأبوية", "هارمي كل اتكالي عليك", "فرحان بيك", "كل يوم تحت صليبك", "ما أحلى ساعة الصلاة", "متعولش الهم", "مش ممكن يرتاح قلبك", "وفيما أظنه لا يستجيب", "سامحني يا سيدي", "من الأعماق", "يا سائح للقاء يسوع", "حيث قادني", "يا صاحب الحنان", "أيها الفخاري"];
+
+    function idb(cb){try{var r=indexedDB.open('mtg-songs',1);r.onupgradeneeded=function(){r.result.createObjectStore('a')};r.onsuccess=function(){cb(r.result)};r.onerror=function(){cb(null)}}catch(e){cb(null)}}
+    function idbPut(k,blob,cb){idb(function(db){if(!db)return cb&&cb(false);try{var tx=db.transaction('a','readwrite');tx.objectStore('a').put(blob,k);tx.oncomplete=function(){cb&&cb(true)};tx.onerror=function(){cb&&cb(false)}}catch(e){cb&&cb(false)}})}
+    function idbGet(k,cb){idb(function(db){if(!db)return cb(null);try{var tx=db.transaction('a','readonly'),rq=tx.objectStore('a').get(k);rq.onsuccess=function(){cb(rq.result||null)};rq.onerror=function(){cb(null)}}catch(e){cb(null)}})}
+    function songsGet(){
+      var o=LD(),s=o.songs;
+      if(!s||!s.length){s=STITLES.map(function(t){return {t:t,l:'',a:''}});o.songs=s;SV(o)}
+      return s;
+    }
+    function songsSave(list){var o=LD();o.songs=list;SV(o)}
+    function songsScr(){
+      var l=songsGet(),q2=(LDo().sq2||'');
+      var h2='<div class="card" style="background:#f2c230"><div class="name" style="font-size:22px">ترانيم وألحان</div><div class="sub" style="color:#3a3320">'+N(l.length)+' ترنيمة · كل واحدة بكلماتها وصوتها</div></div>';
+      h2+='<div class="card"><input id="sq2" placeholder="🔍 ابحث باسم الترنيمة" value="'+E(q2)+'" oninput="MTG.sq(this.value)" style="margin-bottom:0"></div>';
+      var list=l.map(function(s,i){return {s:s,i:i}}).filter(function(x){return !q2||x.s.t.indexOf(q2)>=0});
+      h2+='<div class="card">'+list.map(function(x){
+        var s=x.s;
+        return '<div class="row" style="padding:9px 0;border-bottom:1px solid #eee" onclick="MTG.song('+x.i+')"><div class="grow"><div class="name" style="font-size:17px">'+E(s.t)+'</div>'+
+          '<div class="sub">'+(s.l?'✔ كلمات':'مفيش كلمات')+(s.a?' · 🔊 صوت':' · بدون صوت')+'</div></div><span style="font-size:22px;color:#9aa6b5">‹</span></div>';
+      }).join('')+'</div><div style="height:110px"></div>';
+      return h2;
+    }
+    MTG.sq=function(v){var o=LD();o.sq2=v;SV(o);render()};
+    function songView(i){
+      var l=songsGet(),s=l[i]; if(!s)return '';
+      var h2='<div class="card" style="background:#f2c230"><div class="name" style="font-size:22px">'+E(s.t)+'</div></div>';
+      h2+='<div class="card"><div class="row" style="gap:8px">'+
+        '<button class="btn" style="flex:1;padding:13px;font-size:16px" onclick="MTG.songLyr('+i+')">✏️ '+(s.l?'عدّل الكلمات':'ضيف كلمات')+'</button>'+
+        '<button class="btn sec" style="flex:1;padding:13px;font-size:16px" onclick="MTG.songAud('+i+')">🎵 '+(s.a?'تغيير الصوت':'ضيف صوت')+'</button></div></div>';
+      h2+='<div class="card" id="audbox">'+(s.a?'<audio id="aud" controls preload="metadata" style="width:100%"></audio>':'<div class="sub">مفيش صوت مضاف للترنيمة دي لسه.</div>')+'</div>';
+      h2+='<div class="card"><div class="sub" style="color:#8a7a3a">الكلمات</div><div style="white-space:pre-wrap;line-height:2.1;font-size:17px;margin-top:6px">'+(s.l?E(s.l):'<span class="sub">لسه مفيش كلمات. اضغط «ضيف كلمات».</span>')+'</div></div>';
+      h2+='<div style="height:110px"></div>';
+      if(s.a){
+        setTimeout(function(){
+          var au=document.getElementById('aud'); if(!au)return;
+          if(s.a.indexOf('idb:')===0){idbGet(s.a.slice(4),function(b){if(b){try{au.src=URL.createObjectURL(b)}catch(e){}}})}
+          else au.src=s.a;
+        },60);
+      }
+      return h2;
+    }
+    MTG.song=function(i){M.x=i;M.s='song';render()};
+    MTG.songLyr=function(i){
+      var l=songsGet(),s=l[i];
+      sheet('<h3>كلمات: '+E(s.t)+'</h3><textarea id="s_l" style="min-height:180px">'+E(s.l||'')+'</textarea>'+
+        '<button class="btn block" style="padding:14px;font-size:17px" onclick="MTG.songLyr2('+i+')">حفظ</button><button class="btn sec block" onclick="closeSheet()">إلغاء</button>');
+    };
+    MTG.songLyr2=function(i){var l=songsGet();l[i].l=$('#s_l').value;songsSave(l);closeSheet();render();toast('اتحفظت')};
+    MTG.songAud=function(i){
+      var l=songsGet(),s=l[i];
+      sheet('<h3>صوت: '+E(s.t)+'</h3>'+
+        '<label>ملف صوت من الموبايل (mp3/m4a)</label><input id="s_f" type="file" accept="audio/*">'+
+        '<label>أو رابط صوت</label><input id="s_u" value="'+(s.a&&s.a.indexOf('idb:')!==0?E(s.a):'')+'">'+
+        '<button class="btn block" style="padding:14px;font-size:17px" onclick="MTG.songAud2('+i+')">حفظ</button>'+
+        (s.a?'<button class="btn red block" onclick="MTG.songAudDel('+i+')">شيل الصوت</button>':'')+
+        '<button class="btn sec block" onclick="closeSheet()">إلغاء</button>');
+    };
+    MTG.songAud2=function(i){
+      var l=songsGet(),f=$('#s_f').files[0],u=$('#s_u').value.trim();
+      if(f){
+        idbPut('song'+i,f,function(ok){
+          if(ok){l[i].a='idb:'+i;songsSave(l);closeSheet();render();toast('الصوت اتحفظ على الجهاز')}
+          else toast('مش قادر أحفظ الملف');
+        });
+      }else if(u){l[i].a=u;songsSave(l);closeSheet();render();toast('اتحفظ')}
+      else toast('اختار ملف أو اكتب رابط');
+    };
+    MTG.songAudDel=function(i){var l=songsGet();l[i].a='';songsSave(l);closeSheet();render()};
+    TIT.songs='ترانيم وألحان';
+    var _bodyB1b=body;
+    body=function(){ if(M.s==='songs')return songsScr(); if(M.s==='song')return songView(M.x); return _bodyB1b(); };
+    var _hubB1b=hub;
+    hub=function(){
+      var h=_hubB1b();
+      if(h.indexOf('ترانيم')>-1)return h;
+      var extra='<div class="tiles" style="margin-top:4px"><button class="tile" onclick="MTG.o(\'songs\')"><div class="emo" style="font-size:64px">🎵</div><span>ترانيم وألحان</span></button></div>';
+      var mark='<div class="sub" style="text-align:center;padding:10px">';
+      return h.indexOf(mark)>-1?h.replace(mark, extra+mark):h+extra;
+    };
+  }catch(e){}
   try{render()}catch(e){}
 }catch(e){}
 })();

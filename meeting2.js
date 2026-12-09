@@ -518,6 +518,227 @@ try{
       setTimeout(function(){var e=document.getElementById('undabar')||document.getElementById('undobar');if(e)e.remove()},12000);
     };
   }catch(e){}
+
+  /* ================= دفعة ١: الحفظ · المسابقة · الافتقاد · المسؤولية · الدليل · آية الأسبوع · البحث ================= */
+  try{
+    function LDo(){return LD()}
+    function save2(k,v){var o=LD();o[k]=v;SV(o)}
+    function wkKey(d){var t=new Date(d.getTime());var day=(t.getDay()+6)%7;t.setDate(t.getDate()-day);return iso(t)}
+    function hifzAll(){return LDo().hifz||{}}
+    function hifzSet(w,id,on){var h=hifzAll();h[w]=h[w]||{};if(on)h[w][id]=1;else delete h[w][id];save2('hifz',h)}
+
+    /* ---------- ١١ متابعة الحفظ ---------- */
+    function hifzScr(){
+      var w=wkKey(new Date()),h=hifzAll()[w]||{},ms=mem();
+      var done=0;ms.forEach(function(m){if(h[m.id])done++});
+      var pct=ms.length?Math.round(done/ms.length*100):0;
+      var h2='<div class="card" style="background:#f2c230"><div class="name" style="font-size:22px">متابعة الحفظ · أسبوع '+N(1)+'</div>'+
+        '<div class="sub" style="color:#3a3320">'+N(done)+' من '+N(ms.length)+' حفظوا هذا الأسبوع</div>'+bar(pct)+'</div>';
+      h2+=GROUPS.filter(function(g){return gmem(g[0]).length}).map(function(g){
+        var l=gmem(g[0]),d=0;l.forEach(function(m){if(h[m.id])d++});
+        var p=l.length?Math.round(d/l.length*100):0;
+        return '<div class="card"><div class="row"><div class="grow"><div class="name">'+E(g[1])+'</div><div class="sub">'+N(d)+' من '+N(l.length)+' · '+N(p)+'٪</div></div>'+tag(N(p)+'٪')+'</div>'+bar(p)+'</div>';
+      }).join('');
+      h2+='<div class="card"><div class="name">اللي حفظوا الأسبوع ده</div>'+
+        ms.map(function(m){
+          var on=!!h[m.id];
+          return '<div class="row" style="padding:7px 0;border-bottom:1px solid #eee"><div class="grow"><div class="name" style="font-size:17px">'+E(m.name)+'</div><div class="sub">'+E(gname(m))+'</div></div>'+
+            '<button class="btn'+(on?'':' sec')+'" style="padding:10px 16px;font-size:16px;font-weight:800" onclick="MTG.hifz(\''+m.id+'\')">'+(on?'✔ حفظ':'علّم حفظ')+'</button></div>';
+        }).join('')+'</div><div style="height:110px"></div>';
+      return h2;
+    }
+    MTG.hifz=function(id){var w=wkKey(new Date()),h=hifzAll()[w]||{};hifzSet(w,id,!h[id]);render()};
+
+    /* ---------- ١٠ مسابقة الأسئلة ---------- */
+    function quizScr(){
+      var qs=LDo().quiz||[];
+      var h2='<div class="card" style="background:#f2c230"><div class="name" style="font-size:22px">مسابقة الأسئلة</div><div class="sub" style="color:#3a3320">'+N(qs.length)+' سؤال · نقاط بتتضاف للمخدوم</div></div>';
+      h2+='<button class="btn block" style="padding:15px;font-size:18px" onclick="MTG.qAdd()">➕ ضيف سؤال</button>';
+      h2+=qs.length?'<button class="btn sec block" style="padding:15px;font-size:18px" onclick="MTG.qPlay(0)">▶️ ابدأ المسابقة</button>':
+        '<div class="card"><div class="sub">مفيش أسئلة لسه. اضغط «ضيف سؤال» وتكتب السؤال والإجابة.</div></div>';
+      h2+=qs.map(function(q,i){
+        return '<div class="card"><div class="row"><div class="grow"><div class="name" style="font-size:17px">'+N(i+1)+'. '+E(q.q)+'</div><div class="sub">الإجابة: '+E(q.a)+'</div></div>'+
+          '<button class="btn red" style="padding:8px 12px;font-size:15px" onclick="MTG.qDel('+i+')">حذف</button></div></div>';
+      }).join('')+'<div style="height:110px"></div>';
+      return h2;
+    }
+    MTG.qAdd=function(){
+      sheet('<h3>سؤال جديد</h3><label>السؤال</label><input id="q_q"><label>الإجابة</label><input id="q_a">'+
+        '<button class="btn block" style="padding:14px;font-size:17px" onclick="MTG.qSave()">حفظ</button><button class="btn sec block" onclick="closeSheet()">إلغاء</button>');
+    };
+    MTG.qSave=function(){
+      var q=$('#q_q').value.trim(),a=$('#q_a').value.trim();
+      if(!q){toast('اكتب السؤال');return}
+      var o=LD();o.quiz=o.quiz||[];o.quiz.push({q:q,a:a});SV(o);closeSheet();render();toast('اتضاف');
+    };
+    MTG.qDel=function(i){var o=LD();o.quiz=(o.quiz||[]).filter(function(x,j){return j!==i});SV(o);render()};
+    MTG.qPlay=function(i){
+      var qs=LDo().quiz||[]; if(i>=qs.length){closeSheet();render();return}
+      var q=qs[i];
+      sheet('<h3>سؤال '+N(i+1)+' من '+N(qs.length)+'</h3><div class="card" style="background:#f2c230"><div class="name" style="font-size:20px;line-height:1.6">'+E(q.q)+'</div></div>'+
+        '<button class="btn sec block" style="padding:14px;font-size:17px" onclick="MTG.qShow(\''+E(q.a).replace(/'/g,'')+'\','+i+')">👀 اظهر الإجابة</button>'+
+        '<div class="sub" style="margin:12px 0 6px">مين جاوب صح؟ اضغط عليه وتاخد المجموعة نقطة</div>'+
+        '<div style="max-height:40vh;overflow:auto">'+mem().map(function(m){
+          return '<button class="btn sec block" style="margin-bottom:6px;padding:12px;font-size:16px;text-align:right" onclick="MTG.qAward(\''+m.id+'\','+(i+1)+')">'+E(m.name)+' · '+E(gname(m))+'</button>';
+        }).join('')+'</div>'+
+        '<button class="btn block" style="margin-top:10px" onclick="MTG.qPlay('+(i+1)+')">السؤال اللي بعده ⏭</button>');
+    };
+    MTG.qShow=function(a,i){toast('الإجابة: '+a);MTG.qPlay(i)};
+    MTG.qAward=function(id,next){
+      var m=mem().filter(function(x){return x.id===id})[0]; if(!m)return;
+      m.points=(+m.points||0)+5; save();
+      var o=LD();o.quizlog=o.quizlog||[];o.quizlog.push({d:nowISO(),id:id});SV(o);
+      toast('+٥ لـ '+m.name); MTG.qPlay(next);
+    };
+
+    /* ---------- ١٣ الافتقاد ---------- */
+    function lastDates(n){var ks=Object.keys(S.sessions||{}).sort().reverse();return ks.slice(0,n)}
+    function fuScr(){
+      var ds=lastDates(3);
+      if(!ds.length)return '<div class="card"><div class="name">الافتقاد</div><div class="sub">لسه مفيش سجل حضور. سجّل حضور الجمعة الأول وبعدها هيظهرلك مين غاب.</div></div>';
+      var absent=mem().filter(function(m){return ds.every(function(d){return (sess(d)[m.id]||'')!=='p'})});
+      var h2='<div class="card" style="background:#f2c230"><div class="name" style="font-size:22px">مين غاب</div><div class="sub" style="color:#3a3320">غايب في آخر '+N(ds.length)+' اجتماعات · '+N(absent.length)+' مخدوم</div></div>';
+      if(!absent.length)h2+='<div class="card"><div class="sub">🎉 مفيش حد غايب في آخر '+N(ds.length)+' اجتماعات</div></div>';
+      h2+=absent.map(function(m){
+        var msg='السلام عليكم '+m.name+'، افتقدناك في اجتماع الجمعة ووحشتنا. ربنا يباركك ونتشرف نشوفك الجمعة الجاية.';
+        var wa=m.phone?('https://wa.me/2'+String(m.phone).replace(/^0/,'')+'?text='+encodeURIComponent(msg)):'';
+        return '<div class="card"><div class="row"><div class="grow"><div class="name">'+E(m.name)+'</div><div class="sub">'+E(gname(m))+' · '+(m.phone?E(m.phone):'بدون رقم')+'</div></div></div>'+
+          '<div class="row" style="margin-top:8px;gap:8px">'+
+          (wa?'<a class="btn" style="flex:1;padding:12px;font-size:16px;text-align:center;text-decoration:none" href="'+wa+'" target="_blank">📲 رسالة واتساب</a>':'<div class="sub" style="flex:1">ضيف رقمه الأول</div>')+
+          (m.phone?'<a class="btn sec" style="flex:1;padding:12px;font-size:16px;text-align:center;text-decoration:none" href="tel:'+E(m.phone)+'">📞 اتصل</a>':'')+
+          '</div></div>';
+      }).join('')+'<div style="height:110px"></div>';
+      return h2;
+    }
+
+    /* ---------- ١٤ مين مسؤول عن مين ---------- */
+    function respAll(){return LDo().resp||{}}
+    function respScr(){
+      var r=respAll();
+      var h2='<div class="card" style="background:#f2c230"><div class="name" style="font-size:22px">مين مسؤول عن مين</div><div class="sub" style="color:#3a3320">حدد خادم لكل مخدوم وسجّل الزيارات والمكالمات</div></div>';
+      h2+='<div class="card"><input id="resp_q" placeholder="🔍 بحث بالاسم" oninput="MTG.rq(this.value)" style="margin-bottom:0"></div>';
+      h2+='<div id="rlist">'+respList('')+'</div><div style="height:110px"></div>';
+      return h2;
+    }
+    MTG.rq=function(v){document.getElementById('rlist').innerHTML=respList(v)};
+    function respList(q){
+      var r=respAll();
+      var list=mem().filter(function(m){return !q||m.name.indexOf(q)>=0});
+      if(!list.length)return '<div class="card"><div class="sub">مفيش نتايج</div></div>';
+      return list.map(function(m){
+        var x=r[m.id]||{},log=x.log||[];
+        return '<div class="card"><div class="row"><div class="grow"><div class="name">'+E(m.name)+'</div><div class="sub">'+E(gname(m))+' · المسؤول: '+(x.s?'<b>'+E(x.s)+'</b>':'<span style="color:#b00">مش محدد</span>')+(log.length?' · آخر زيارة: '+dfmt(log[log.length-1].d):'')+'</div></div></div>'+
+          '<div class="row" style="margin-top:8px;gap:8px">'+
+          '<button class="btn sec" style="flex:1;padding:12px;font-size:16px" onclick="MTG.rSet(\''+m.id+'\')">✏️ المسؤول</button>'+
+          '<button class="btn sec" style="flex:1;padding:12px;font-size:16px" onclick="MTG.rLog(\''+m.id+'\')">📝 زيارة</button>'+
+          (m.phone?'<a class="btn" style="flex:1;padding:12px;font-size:16px;text-align:center;text-decoration:none" href="tel:'+E(m.phone)+'">📞</a>':'')+
+          '</div>'+(log.length?'<div class="sub" style="margin-top:6px">'+log.slice(-3).map(function(l){return dfmt(l.d)+(l.t?' · '+E(l.t):'')}).join('<br>')+'</div>':'')+'</div>';
+      }).join('');
+    }
+    MTG.rSet=function(id){
+      var m=mem().filter(function(x){return x.id===id})[0],x=respAll()[id]||{};
+      sheet('<h3>المسؤول عن '+E(m.name)+'</h3><label>اسم الخادم المسؤول</label><input id="r_s" value="'+E(x.s||'')+'">'+
+        '<button class="btn block" style="padding:14px;font-size:17px" onclick="MTG.rSet2(\''+id+'\')">حفظ</button><button class="btn sec block" onclick="closeSheet()">إلغاء</button>');
+    };
+    MTG.rSet2=function(id){
+      var o=LD();o.resp=o.resp||{};o.resp[id]=o.resp[id]||{log:[]};o.resp[id].s=$('#r_s').value.trim();SV(o);closeSheet();render();toast('اتحفظ');
+    };
+    MTG.rLog=function(id){
+      sheet('<h3>زيارة / مكالمة</h3><label>ملاحظة</label><input id="r_t" placeholder="اتصلت · زيارته في البيت ...">'+
+        '<button class="btn block" style="padding:14px;font-size:17px" onclick="MTG.rLog2(\''+id+'\')">سجّل النهاردة</button><button class="btn sec block" onclick="closeSheet()">إلغاء</button>');
+    };
+    MTG.rLog2=function(id){
+      var o=LD();o.resp=o.resp||{};o.resp[id]=o.resp[id]||{log:[]};o.resp[id].log=o.resp[id].log||[];
+      o.resp[id].log.push({d:nowISO(),t:$('#r_t').value.trim()});SV(o);closeSheet();render();toast('اتسجل');
+    };
+
+    /* ---------- ١٦ دليل الخادم ---------- */
+    function guideScr(){
+      var parts=[
+        ['إزاي تحضّر فقرة','١. اقرا نص الفقرة من الكتاب المقدس قبل الاجتماع بيومين.<br>٢. حدد هدف واحد بس للفقرة: إيه اللي عايز المخدوم يخرج بيه؟<br>٣. حضّر ٣ أسئلة مفتوحة تبدأ بـ«ليه» و«إزاي».<br>٤. جهّز مثال من حياة الشاب، مش من الكتب.<br>٥. اختار آية واحدة تتقال في الآخر.<br>٦. جهّز نشاط قصير لو الوقت طال.<br>٧. اسأل نفسك: هل الفقرة ١٥ دقيقة فعلًا؟'],
+        ['إزاي تفتقد','١. ابدأ باللي غاب ٣ مرات ورا بعض.<br>٢. اتصل قبل ما تبعت رسالة.<br>٣. كلمة قصيرة: «وحشتنا» مش «ليه غبت».<br>٤. سجّل المكالمة في التطبيق في نفس اليوم.<br>٥. لو مش بيرد، بلّغ المسؤول عن المجموعة.<br>٦. الزيارة مرة كل شهر على الأقل لكل غايب.']
+      ];
+      return parts.map(function(p){
+        return '<div class="card"><div class="name" style="font-size:20px">'+p[0]+'</div><div class="sub" style="line-height:2;font-size:16px">'+p[1]+'</div></div>';
+      }).join('')+'<div class="card"><div class="name" style="font-size:18px">ملاحظة</div><div class="sub">الدليل ده نص عام مكتوب للتطبيق. لو عندكم دليل خدمة رسمي ابعته ونستبدله بيه.</div></div><div style="height:110px"></div>';
+    }
+
+    /* ---------- ٤٠ البحث السريع ---------- */
+    function searchScr(){
+      return '<div class="card"><input id="sq" placeholder="🔍 ابحث في المخدومين والمحطات وخطة الجمعة والأسئلة" oninput="MTG.search(this.value)" style="margin-bottom:0"></div><div id="sres"><div class="card"><div class="sub">اكتب أي حاجة للبحث</div></div></div><div style="height:110px"></div>';
+    }
+    MTG.search=function(q){
+      q=(q||'').trim(); var out=[];
+      if(q){
+        mem().filter(function(m){return m.name.indexOf(q)>=0||(m.phone||'').indexOf(q)>=0||(m.father||'').indexOf(q)>=0}).slice(0,12).forEach(function(m){
+          out.push({t:'مخدوم',n:m.name,s:gname(m)+(m.phone?' · '+m.phone:''),fn:"MTG.edit('"+m.id+"')"});
+        });
+        STA.filter(function(s){return (s.n||'').indexOf(q)>=0||(s.t||'').indexOf(q)>=0}).slice(0,8).forEach(function(s){
+          out.push({t:'محطة',n:s.n,s:s.t||'',fn:"MTG.o('stx','"+s.id+"')"});
+        });
+        (planFor(nextFri()).items||[]).filter(function(i){return (i.t||'').indexOf(q)>=0||(i.w||'').indexOf(q)>=0}).forEach(function(i){
+          out.push({t:'فقرة الجمعة',n:i.t,s:i.w||'',fn:"MTG.o('plan')"});
+        });
+        (LDo().quiz||[]).filter(function(x){return (x.q||'').indexOf(q)>=0||(x.a||'').indexOf(q)>=0}).slice(0,8).forEach(function(x){
+          out.push({t:'سؤال',n:x.q,s:'الإجابة: '+x.a,fn:"MTG.o('quiz')"});
+        });
+      }
+      document.getElementById('sres').innerHTML=out.length?out.map(function(r){
+        return '<div class="card" onclick="'+r.fn+'"><div class="row"><div class="grow"><div class="name" style="font-size:17px">'+E(r.n)+'</div><div class="sub">'+r.t+(r.s?' · '+E(r.s):'')+'</div></div><span style="font-size:22px;color:#9aa6b5">‹</span></div></div>';
+      }).join(''):'<div class="card"><div class="sub">'+(q?'مفيش نتايج':'اكتب أي حاجة للبحث')+'</div></div>';
+    };
+
+    /* ---------- ٣٦ آية الأسبوع ---------- */
+    MTG.verseEdit=function(){
+      var v=LDo().verse||{};
+      sheet('<h3>آية الأسبوع</h3><label>الآية</label><textarea id="v_t" style="min-height:90px">'+E(v.text||'')+'</textarea>'+
+        '<label>المرجع (مثلًا: مزمور ٢٣:١)</label><input id="v_r" value="'+E(v.ref||'')+'">'+
+        '<button class="btn block" style="padding:14px;font-size:17px" onclick="MTG.verseSave()">حفظ</button><button class="btn sec block" onclick="closeSheet()">إلغاء</button>');
+    };
+    MTG.verseSave=function(){
+      var t=$('#v_t').value.trim(),r=$('#v_r').value.trim();
+      var o=LD();o.verse={text:t,ref:r};SV(o);closeSheet();try{vHome()}catch(e){}toast('اتحفظت');
+    };
+
+    /* ---- ربط الشاشات ---- */
+    TIT.quiz='مسابقة الأسئلة'; TIT.hifz='متابعة الحفظ'; TIT.fu2='الافتقاد'; TIT.resp='مين مسؤول عن مين'; TIT.guide='دليل الخادم'; TIT.search='بحث سريع';
+    var _body=body;
+    body=function(){
+      switch(M.s){
+        case 'quiz':return quizScr();
+        case 'hifz':return hifzScr();
+        case 'fu2':return fuScr();
+        case 'resp':return respScr();
+        case 'guide':return guideScr();
+        case 'search':return searchScr();
+      }
+      return _body();
+    };
+    var _hub=hub;
+    hub=function(){
+      var h=_hub();
+      var X=[['hifz','📖','متابعة الحفظ'],['quiz','❓','مسابقة الأسئلة'],['fu2','📞','الافتقاد'],['resp','🤝','مسؤول عن مين'],['guide','📘','دليل الخادم'],['search','🔎','بحث سريع']];
+      var extra='<div class="tiles" style="margin-top:4px">'+X.map(function(x){
+        return '<button class="tile" onclick="MTG.o(\''+x[0]+'\')"><div class="emo" style="font-size:64px">'+x[1]+'</div><span>'+x[2]+'</span></button>';
+      }).join('')+'</div>';
+      var mark='<div class="sub" style="text-align:center;padding:10px">';
+      return h.indexOf(mark)>-1?h.replace(mark, extra+mark):h+extra;
+    };
+    var _vHome=vHome;
+    vHome=function(){
+      _vHome();
+      try{
+        var m=$('#main'); if(!m||document.getElementById('vcard'))return;
+        var v=LDo().verse||{};
+        var c='<div class="card" id="vcard" style="margin:8px 0">'+
+          (v.text?'<div class="sub" style="color:#8a7a3a">آية الأسبوع</div><div class="name" style="font-size:19px;line-height:1.8">'+E(v.text)+'</div>'+(v.ref?'<div class="sub">'+E(v.ref)+'</div>':'')+
+            '<button class="btn sec block" style="margin-top:8px" onclick="MTG.verseEdit()">✏️ تعديل الآية</button>'
+          :'<div class="sub">مفيش آية للأسبوع ده</div><button class="btn sec block" style="margin-top:8px" onclick="MTG.verseEdit()">➕ ضيف آية الأسبوع</button>')+'</div>';
+        var t=m.querySelector('.tiles');
+        if(t)t.insertAdjacentHTML('beforebegin',c); else m.insertAdjacentHTML('afterbegin',c);
+      }catch(e){}
+    };
+  }catch(e){}
   try{render()}catch(e){}
 }catch(e){}
 })();

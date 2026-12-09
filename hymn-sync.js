@@ -235,6 +235,8 @@ function inject(i){
   var first=main.children[0];
   if(first&&first.parentNode===main)first.insertAdjacentElement('afterend',card);
   else main.insertBefore(card,main.firstChild);
+  /* كارت الفيديو المنفصل اتشال: مفيش mp4، والفيديو بقى هو «عرض مع الصوت» */
+  var vb=document.getElementById('vidbox'); if(vb)vb.style.display='none';
 
   var aud=document.getElementById('hs_aud');
   var u=asrc(i);
@@ -396,6 +398,8 @@ try{ loadLinks(); }catch(e){}
 var _song=window.MTG.song;
 window.MTG.song=function(i){ _song(i); setTimeout(function(){inject(i)},80) };
 
+var _video=window.MTG.video;
+window.MTG.video=function(i){ try{ if(window.MTG.present){window.MTG.present('song',i);return} }catch(e){} if(typeof _video==='function')return _video(i) };
 var _present=window.MTG.present;
 window.MTG.present=function(kind,i){
   if(kind==='song'){ HS.pres(i); return }

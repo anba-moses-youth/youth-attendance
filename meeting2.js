@@ -183,7 +183,7 @@ function grpList(){
     '<div class="sub" style="color:#3a3320">بالنقاط · حضور '+dfmt(d)+'</div></div>';
   h+=r.map(function(g,i){
     return '<div class="card" onclick="MTG.grpx(\''+g.id+'\')"><div class="row">'+
-      '<div style="font-size:26px;width:38px;text-align:center">'+(i===0?'🥇':i===1?'🥈':i===2?'🥉':N(i+1))+'</div>'+
+      '<div style="font-size:26px;width:38px;text-align:center">'+(i===0?'🥇':i===1?'🥈':i===2?'🥉':String(i+1))+'</div>'+
       '<div class="grow"><div class="name">'+E(g.n)+'</div><div class="sub">'+N(g.c)+' مخدوم · حضور '+N(g.a)+'٪</div></div>'+
       '<div>'+tag(N(g.p)+' نقطة')+'</div></div></div>';
   }).join('');
@@ -439,7 +439,7 @@ try{
     }
     MTG.seed=function(){var n=seedApply();try{render()}catch(e){}alert('اتضاف '+N(n)+' مخدوم');};
     var _grpList=grpList;
-    grpList=function(){return _grpList()+'<div style="padding:12px 4px"><button class="btn sec block" onclick="MTG.seed()">🔄 دمج قايمة المخدومين ('+N(SEED.length)+')</button></div>'};
+    grpList=function(){return _grpList()+'<div style="padding:12px 4px"><button class="btn sec block" onclick="MTG.seed()">🔄 دمج قايمة المخدومين ('+N(SEED.length)+')</button></div><div style="height:110px"></div>'};
     function bootSeed(){try{if(!(S.members||[]).length){seedApply();render()}}catch(e){}}
     if(document.readyState==='complete'){setTimeout(bootSeed,200)}else{window.addEventListener('load',function(){setTimeout(bootSeed,200)})}
     setTimeout(bootSeed,1500);

@@ -12,6 +12,7 @@ var ACFG={
   pad:2,                  /* 01, 02 … */
   timing:'audio/timing.json',  /* اختياري: لو موجود بياخد الأولوية على الحساب التلقائي */
   cache:'hymn-audio-v1',
+  links:'audio/links.json',   /* اختياري: روابط جاهزة لكل ترنيمة لو الصوت مش في الريبو */
   intro:5,                /* ثواني مقدمة من غير تقديم */
   outro:6                 /* ثواني خاتمة */
 };
@@ -27,7 +28,16 @@ function cfg(){var c=(LD().acfg||{});return {
   pad:(c.pad||ACFG.pad), timing:c.timing||ACFG.timing,
   cache:ACFG.cache, intro:(c.intro!=null?c.intro:ACFG.intro), outro:(c.outro!=null?c.outro:ACFG.outro)}}
 function anum(i){var n=String(i+1),p=cfg().pad;while(n.length<p)n='0'+n;return n}
-function asrc(i){return cfg().base+anum(i)+cfg().ext}
+/* روابط جاهزة (اختياري) — بتاخد الأولوية على مسار الريبو */
+var LINKS={},LINKP=null;
+function loadLinks(){
+  if(LINKP)return LINKP;
+  LINKP=fetch(cfg().links,{cache:'no-store'}).then(function(r){if(!r.ok)throw 0;return r.json()})
+    .then(function(j){Object.keys(j||{}).forEach(function(k){if(typeof j[k]==='string')LINKS[String(k)]=j[k]});return LINKS})
+    .catch(function(){return LINKS});
+  return LINKP;
+}
+function asrc(i){var k=anum(i);return LINKS[k]||(cfg().base+k+cfg().ext)}
 function songs(){var o=LD();return (o.songs||[])}
 function songAt(i){return songs()[i]||null}
 
@@ -310,6 +320,9 @@ function psKey(e){
   else if(e.key===' '){PS.toggle();e.preventDefault()}
   else if(e.key==='Escape'){PS.close()}
 }
+
+/* ---------- تحميل الروابط الجاهزة (لو موجودة) ---------- */
+try{ loadLinks(); }catch(e){}
 
 /* ---------- ربط الشاشة والعرض ---------- */
 var _song=window.MTG.song;

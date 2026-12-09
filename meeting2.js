@@ -424,11 +424,11 @@ try{
       GROUPS.forEach(function(g){if(NMAP[g[0]]){g[1]=NMAP[g[0]];GN[g[0]]=NMAP[g[0]]}});
       Object.keys(NMAP).forEach(function(k){GL[NMAP[k]]=k});
     }catch(e){}
-    function seedApply(){
+    function seedApply(force){
       var add=0;
       SEED.forEach(function(r){
         var nm=r.name;
-        if((S.members||[]).some(function(m){return (m.name||'').trim()===nm}))return;
+        if(!force&&(S.members||[]).some(function(m){return (m.name||'').trim()===nm}))return;
         S.members.push({id:uid(),name:r.name,phone:r.phone||'',parent:r.parent||'',birthday:r.birthday||'',notes:r.notes||'',father:r.father||'',addr:r.addr||'',points:+r.points||0,g:r.g||'',email:r.email||'',qr:r.qr||''});
         add++;
       });
@@ -438,7 +438,7 @@ try{
     MTG.seed=function(){var n=seedApply();try{render()}catch(e){}alert('اتضاف '+N(n)+' مخدوم');};
     var _grpList=grpList;
     grpList=function(){return _grpList()+'<div style="padding:12px 4px"><button class="btn sec block" onclick="MTG.seed()">🔄 دمج قايمة المخدومين ('+N(SEED.length)+')</button></div><div style="height:110px"></div>'};
-    function bootSeed(){try{if(!(S.members||[]).length){seedApply();render()}}catch(e){}}
+    function bootSeed(){try{if(!(S.members||[]).length){seedApply(1);render()}}catch(e){}}
     if(document.readyState==='complete'){setTimeout(bootSeed,200)}else{window.addEventListener('load',function(){setTimeout(bootSeed,200)})}
     setTimeout(bootSeed,1500);
   }catch(e){}

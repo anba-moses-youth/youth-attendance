@@ -822,6 +822,83 @@ try{
       return h.indexOf(mark)>-1?h.replace(mark, extra+mark):h+extra;
     };
   }catch(e){}
+
+  /* ================= وضع العرض (بروجيكتور) ================= */
+  try{
+    function pLines(){
+      var v=(LD().verse||{});
+      return v.text?String(v.text).split(/\n+/).filter(function(x){return x.trim()}):[];
+    }
+    MTG.present=function(kind,i){
+      var lines=[],ttl='';
+      if(kind==='song'){var s=songsGet()[i];if(!s)return;lines=String(s.l||'').split(/\n+/).filter(function(x){return x.trim()});ttl=s.t}
+      else if(kind==='plan'){
+        var p=planFor(nextFri());lines=p.items.map(function(x){return x.t+(x.w?' · '+x.w:'')+(x.m?' · '+x.m+' د':'');});ttl='خطة الجمعة';
+      }else{lines=pLines();ttl='آية الأسبوع'}
+      if(!lines.length){toast('مفيش محتوى للعرض — ضيف كلمات أو آية الأول');return}
+      MTG.pOpen(lines,ttl);
+    };
+    MTG.pOpen=function(lines,ttl){
+      var old=document.getElementById('pres'); if(old)old.remove();
+      MTG.pL=lines; MTG.pi=0;
+      var d=document.createElement('div'); d.id='pres';
+      d.style.cssText='position:fixed;inset:0;background:#0d0d0d;color:#fff;z-index:99999;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:4vw;text-align:center;direction:rtl';
+      d.innerHTML='<div id="pres_txt" style="font-size:clamp(28px,7vw,90px);font-weight:800;line-height:1.6;max-width:95%"></div>'+
+        '<div id="pres_bar" style="position:absolute;bottom:0;left:0;right:0;display:flex;gap:10px;justify-content:center;padding:10px;opacity:.25;transition:opacity .3s">'+
+        '<button onclick="event.stopPropagation();MTG.pMove(-1)" style="background:#222;color:#fff;border:0;border-radius:10px;padding:10px 18px;font-size:20px">‹</button>'+
+        '<button onclick="event.stopPropagation();MTG.pMove(1)" style="background:#222;color:#fff;border:0;border-radius:10px;padding:10px 18px;font-size:20px">›</button>'+
+        '<button onclick="event.stopPropagation();MTG.pFull()" style="background:#222;color:#fff;border:0;border-radius:10px;padding:10px 18px;font-size:18px">⛶ شاشة كاملة</button>'+
+        '<button onclick="event.stopPropagation();MTG.pClose()" style="background:#222;color:#fff;border:0;border-radius:10px;padding:10px 18px;font-size:18px">✕</button></div>'+
+        '<div id="pres_ttl" style="position:absolute;top:10px;right:14px;font-size:14px;opacity:.45"></div>';
+      document.body.appendChild(d);
+      document.getElementById('pres_ttl').textContent=ttl||'';
+      d.addEventListener('click',function(){MTG.pMove(1)});
+      document.addEventListener('keydown',MTG.pKey);
+      var bar=document.getElementById('pres_bar');
+      setTimeout(function(){if(bar)bar.style.opacity='0'},3000);
+      d.addEventListener('mousemove',function(){bar.style.opacity='.6';clearTimeout(MTG.pT);MTG.pT=setTimeout(function(){bar.style.opacity='0'},2500)});
+      MTG.pDraw();
+    };
+    MTG.pKey=function(e){
+      if(!document.getElementById('pres'))return;
+      if(e.key==='ArrowLeft'||e.key==='ArrowUp'){MTG.pMove(-1);e.preventDefault()}
+      else if(e.key===' '||e.key==='ArrowRight'||e.key==='ArrowDown'||e.key==='Enter'){MTG.pMove(1);e.preventDefault()}
+      else if(e.key==='Escape'){MTG.pClose()}
+    };
+    MTG.pMove=function(n){MTG.pi=Math.max(0,Math.min(MTG.pL.length-1,MTG.pi+n));MTG.pDraw()};
+    MTG.pDraw=function(){
+      var t=document.getElementById('pres_txt'); if(!t)return;
+      t.textContent=MTG.pL[MTG.pi]||'';
+      var n=document.getElementById('pres_ttl');
+      if(n)n.textContent=(MTG.pTtlName||'')+' · '+N(MTG.pi+1)+'/'+N(MTG.pL.length);
+    };
+    MTG.pFull=function(){var d=document.getElementById('pres');if(!d)return;if(document.fullscreenElement){document.exitFullscreen()}else if(d.requestFullscreen){d.requestFullscreen().catch(function(){})}};
+    MTG.pClose=function(){var d=document.getElementById('pres');if(d)d.remove();document.removeEventListener('keydown',MTG.pKey);try{if(document.fullscreenElement)document.exitFullscreen()}catch(e){}};
+    MTG.presentScr=function(){
+      var v=(LD().verse||{}),songs=songsGet();
+      var h2='<div class="card" style="background:#f2c230"><div class="name" style="font-size:22px">وضع العرض</div><div class="sub" style="color:#3a3320">كلمات كبيرة على الشاشة كلها — للموبايل والبروجيكتور</div></div>';
+      h2+='<div class="card"><div class="name" style="font-size:18px">آية الأسبوع</div><div class="sub">'+(v.text?E(String(v.text).slice(0,60)):'مفيش آية متحددة')+'</div>'+
+        '<button class="btn block" style="margin-top:8px;padding:13px;font-size:16px" onclick="MTG.present(\'verse\')">▶️ اعرض الآية</button></div>';
+      h2+='<div class="card"><div class="name" style="font-size:18px">خطة الجمعة</div><div class="sub">'+dfmt(nextFri())+'</div>'+
+        '<button class="btn block" style="margin-top:8px;padding:13px;font-size:16px" onclick="MTG.present(\'plan\')">▶️ اعرض الخطة</button></div>';
+      var withL=songs.map(function(s,i){return {s:s,i:i}}).filter(function(x){return x.s.l});
+      h2+='<div class="card"><div class="name" style="font-size:18px">ترنيمة</div>'+
+        (withL.length?withL.map(function(x){return '<button class="btn sec block" style="margin-top:6px;padding:12px;font-size:16px;text-align:right" onclick="MTG.present(\'song\','+x.i+')">🎵 '+E(x.s.t)+'</button>'}).join(''):'<div class="sub">مفيش ترانيم بكلمات لسه. ضيف كلمات من شاشة «ترانيم وألحان».</div>')+'</div>';
+      h2+='<div class="card"><div class="sub">على اللاب: الأسهم أو المسافة للتقليب، Esc للخروج.</div></div><div style="height:110px"></div>';
+      return h2;
+    };
+    TIT.pres='وضع العرض';
+    var _bodyB1c=body;
+    body=function(){ if(M.s==='pres')return MTG.presentScr(); return _bodyB1c(); };
+    var _hubB1c=hub;
+    hub=function(){
+      var h=_hubB1c();
+      var extra='<div class="tiles" style="margin-top:4px"><button class="tile" onclick="MTG.o(\'pres\')"><div class="emo" style="font-size:64px">📺</div><span>وضع العرض</span></button></div>';
+      var mark='<div class="sub" style="text-align:center;padding:10px">';
+      return h.indexOf(mark)>-1?h.replace(mark, extra+mark):h+extra;
+    };
+    try{ if((location.hash||'').indexOf('present')>-1){ setTimeout(function(){MTG.present('verse')},600) } }catch(e){}
+  }catch(e){}
   try{render()}catch(e){}
 }catch(e){}
 })();

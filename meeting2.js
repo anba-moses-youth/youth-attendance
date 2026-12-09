@@ -779,7 +779,7 @@ try{
       h2+='<div class="card"><div class="row" style="gap:8px">'+
         '<button class="btn" style="flex:1;padding:13px;font-size:16px" onclick="MTG.songLyr('+i+')">✏️ '+(s.l?'عدّل الكلمات':'ضيف كلمات')+'</button>'+
         '<button class="btn sec" style="flex:1;padding:13px;font-size:16px" onclick="MTG.songAud('+i+')">🎵 '+(s.a?'تغيير الصوت':'ضيف صوت')+'</button></div></div>';
-      h2+='<div class="card" id="audbox"><audio id="aud" controls loop preload="metadata" style="width:100%"></audio><div class="sub" style="font-size:13px">موسيقى خلفية · Kevin MacLeod (incompetech.com) - CC BY 3.0</div></div>';
+      h2+='<div class="card" id="vidbox"><div id="vidwrap"></div><div class="row" style="margin-top:8px;gap:8px"><button class="btn" style="flex:1;padding:13px;font-size:16px" onclick="MTG.video('+i+')">▶️ فيديو الترنيمة</button><button class="btn sec" id="dlbtn" style="flex:1;padding:13px;font-size:16px" onclick="MTG.vdl('+i+')">⬇️ نزّل الفيديو</button></div><div class="sub" id="dlstate" style="font-size:13px;margin-top:6px"></div></div>';
       var body2='';
       if(s.sec&&s.sec.length){body2=s.sec.map(function(x){return '<div style="margin:10px 0"><div class="sub" style="color:#8a7a3a;font-weight:800">'+E(x[0])+'</div><div style="white-space:pre-wrap;line-height:2.1;font-size:17px">'+E((x[1]||[]).join('\n'))+'</div></div>'}).join('')}
       else if(s.l){body2='<div style="white-space:pre-wrap;line-height:2.1;font-size:17px">'+E(s.l)+'</div>'}
@@ -788,11 +788,9 @@ try{
       h2+='<div class="card"><div class="sub" style="font-size:13px">موسيقى خلفية: Kevin MacLeod (incompetech.com) - CC BY 3.0</div></div>';
       h2+='<div style="height:110px"></div>';
       setTimeout(function(){
-        var au=document.getElementById('aud'); if(!au)return;
-        if(s.a&&s.a.indexOf('idb:')===0){idbGet(s.a.slice(4),function(b){if(b){try{au.src=URL.createObjectURL(b)}catch(e){au.src=MUSIC_B64}}})}
-        else if(s.a){au.src=s.a;au.onerror=function(){au.src=MUSIC_B64}}
-        else{au.src=MUSIC_B64}
-      },60);
+        var st=document.getElementById('dlstate');
+        if(st){vidCached(vurl(i)).then(function(hit){st.textContent=hit?'✔ الفيديو متخزن على الجهاز — بيشتغل أوفلاين':'الفيديو بيتنزّل مرة واحدة وبعدها يشتغل أوفلاين'})}
+      },80);
       return h2;
     }
     MTG.song=function(i){M.x=i;M.s='song';render()};
@@ -822,6 +820,43 @@ try{
       else toast('اختار ملف أو اكتب رابط');
     };
     MTG.songAudDel=function(i){var l=songsGet();l[i].a='';songsSave(l);closeSheet();render()};
+    /* ---------- فيديو الترنيمة (مكان واحد للتعديل) ---------- */
+    var VCFG={base:'videos/',ext:'.mp4',pad:2};
+    function vname(i){var n=String(i+1);while(n.length<VCFG.pad)n='0'+n;return n+VCFG.ext}
+    function vurl(i){var c=LD().vcfg||{};var b=c.base||VCFG.base;return b+vname(i)}
+    var VCACHE='hymn-videos-v1';
+    function vidCached(u){try{return caches.open(VCACHE).then(function(c){return c.match(u)}).then(function(r){return !!r}).catch(function(){return false})}catch(e){return Promise.resolve(false)}}
+    MTG.vdl=function(i){
+      var u=vurl(i),st=document.getElementById('dlstate');
+      if(!('caches' in window)){toast('الجهاز مش بيدعم التخزين');return}
+      if(st)st.textContent='بينزّل...';
+      fetch(u,{cache:'no-store'}).then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return caches.open(VCACHE).then(function(c){return c.put(u,r)})})
+        .then(function(){if(st)st.textContent='✔ الفيديو متخزن على الجهاز — بيشتغل أوفلاين';toast('الفيديو اتخزن')})
+        .catch(function(e){if(st)st.textContent='مش لاقي الفيديو على السيرفر لسه';toast('الفيديو مش متاح')});
+    };
+    MTG.video=function(i){
+      var u=vurl(i);
+      M.x=i;M.s='vid';render();
+      setTimeout(function(){
+        var box=document.getElementById('vidplayer');
+        if(!box)return;
+        vidCached(u).then(function(hit){
+          if(hit){caches.open(VCACHE).then(function(c){return c.match(u)}).then(function(r){return r.blob()}).then(function(b){box.src=URL.createObjectURL(b)}).catch(function(){box.src=u})}
+          else box.src=u;
+        });
+      },80);
+    };
+    function vidScr(){
+      var i=M.x||0,l=(LD().songs||[])[i]||{t:''};
+      var h2='<div class="card" style="background:#f2c230"><div class="name" style="font-size:22px">'+E(l.t||'')+'</div><div class="sub" style="color:#3a3320">فيديو الترنيمة</div></div>';
+      h2+='<div class="card" style="padding:8px"><video id="vidplayer" controls playsinline preload="metadata" style="width:100%;border-radius:12px;background:#000;min-height:200px"></video></div>';
+      h2+='<div class="card"><div class="row" style="gap:8px"><button class="btn" style="flex:1;padding:13px;font-size:16px" onclick="MTG.vdl('+i+')">⬇️ نزّل الفيديو</button><button class="btn sec" style="flex:1;padding:13px;font-size:16px" onclick="MTG.song('+i+')">📖 الكلمات</button></div><div class="sub" id="dlstate" style="font-size:13px;margin-top:6px"></div></div>';
+      h2+='<div class="card"><div class="sub">لو الفيديو مش ظاهر، يبقى لسه مش مرفوع على السيرفر. التنزيل مرة واحدة بيخليه يشتغل من غير نت.</div></div><div style="height:110px"></div>';
+      return h2;
+    }
+    TIT.vid='فيديو الترنيمة';
+    var _bodyB1e=body;
+    body=function(){ if(M.s==='vid')return vidScr(); return _bodyB1e(); };
     TIT.songs='ترانيم وألحان';
     var _bodyB1b=body;
     body=function(){ if(M.s==='songs')return songsScr(); if(M.s==='song')return songView(M.x); return _bodyB1b(); };

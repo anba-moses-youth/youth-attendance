@@ -767,7 +767,7 @@ try{
       h2+='<div class="card">'+list.map(function(x){
         var s=x.s;
         return '<div class="row" style="padding:9px 0;border-bottom:1px solid #eee" onclick="MTG.song('+x.i+')"><div class="grow"><div class="name" style="font-size:17px">'+E(s.t)+'</div>'+
-          '<div class="sub">'+(s.l?'✔ كلمات':'مفيش كلمات')+(s.a?' · 🔊 صوت':' · بدون صوت')+'</div></div><span style="font-size:22px;color:#9aa6b5">‹</span></div>';
+          '<div class="sub">'+((s.sec&&s.sec.length)||s.l?'✔ كلمات':'مفيش كلمات')+(s.a?' · 🔊 صوت':' · بدون صوت')+'</div></div><span style="font-size:22px;color:#9aa6b5">‹</span></div>';
       }).join('')+'</div><div class="card"><div class="sub" style="font-size:13px">الموسيقى: Kevin MacLeod (incompetech.com) - CC BY 3.0</div></div><div style="height:110px"></div>';
       return h2;
     }
@@ -844,7 +844,7 @@ try{
     }
     MTG.present=function(kind,i){
       var lines=[],ttl='';
-      if(kind==='song'){var s=songsGet()[i];if(!s)return;if(s.sec&&s.sec.length){s.sec.forEach(function(x){lines.push('— '+x[0]+' —');(x[1]||[]).forEach(function(L){if(L.trim())lines.push(L)})})}else{lines=String(s.l||'').split(/\n+/).filter(function(x){return x.trim()})}ttl=s.t}
+      if(kind==='song'){var s=(LD().songs||[])[i];if(!s)return;if(s.sec&&s.sec.length){s.sec.forEach(function(x){lines.push('— '+x[0]+' —');(x[1]||[]).forEach(function(L){if(L.trim())lines.push(L)})})}else{lines=String(s.l||'').split(/\n+/).filter(function(x){return x.trim()})}ttl=s.t}
       else if(kind==='plan'){
         var p=planFor(nextFri());lines=p.items.map(function(x){return x.t+(x.w?' · '+x.w:'')+(x.m?' · '+x.m+' د':'');});ttl='خطة الجمعة';
       }else{lines=pLines();ttl='آية الأسبوع'}

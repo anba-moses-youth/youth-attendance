@@ -12,7 +12,8 @@ var ACFG={
   pad:2,                  /* 01, 02 … */
   timing:'audio/timing.json',  /* اختياري: لو موجود بياخد الأولوية على الحساب التلقائي */
   cache:'hymn-audio-v1',
-  links:'audio/links.json',   /* اختياري: روابط جاهزة لكل ترنيمة لو الصوت مش في الريبو */
+  links:'audio/links.json',
+  b64base:'audio/',   /* الصوت محفوظ كنص base64: audio/01.b64 أو audio/01.part01.b64 … */   /* اختياري: روابط جاهزة لكل ترنيمة لو الصوت مش في الريبو */
   intro:5,                /* ثواني مقدمة من غير تقديم */
   outro:6                 /* ثواني خاتمة */
 };
@@ -103,6 +104,41 @@ function timedSections(i,dur){
   });
 }
 
+
+/* ---------- الصوت من ملفات base64 (كوميتات نصية) ---------- */
+function pad2s(k){var s=String(k);while(s.length<2)s='0'+s;return s}
+function fetchText(u){return fetch(u,{cache:'no-store'}).then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.text()})}
+function b64parts(i){
+  var base=cfg().b64base+anum(i);
+  return fetchText(base+'.b64').then(function(t){return [t]}).catch(function(){
+    var out=[],k=1;
+    function next(){
+      if(k>80)return Promise.reject(new Error('too many parts'));
+      return fetchText(base+'.part'+pad2s(k)+'.b64').then(function(t){out.push(t);k++;return next()})
+        .catch(function(){ if(!out.length)throw new Error('no b64'); return out });
+    }
+    return next();
+  });
+}
+function buildB64(i){
+  return b64parts(i).then(function(parts){
+    var s=parts.join('').replace(/\s+/g,'');
+    var bin=atob(s), n=bin.length, u8=new Uint8Array(n);
+    for(var j=0;j<n;j++)u8[j]=bin.charCodeAt(j);
+    return new Blob([u8],{type:'audio/mpeg'});
+  });
+}
+function audioFor(i){
+  var key='b64:'+anum(i);
+  if(cacheOK()){
+    return caches.open(cfg().cache).then(function(c){return c.match(key)}).then(function(r){return r?r.blob():null}).then(function(b){
+      if(b)return b;
+      return buildB64(i);
+    }).catch(function(){return null});
+  }
+  return buildB64(i).catch(function(){return null});
+}
+
 /* ---------- التخزين المحلي (تنزيل مرة واحدة) ---------- */
 function cacheOK(){try{return 'caches' in window}catch(e){return false}}
 function cachedBlob(u){
@@ -111,13 +147,11 @@ function cachedBlob(u){
     .then(function(r){return r?r.blob():null}).catch(function(){return null});
 }
 function dl(i){
-  var u=asrc(i),st=document.getElementById('hs_state');
+  var st=document.getElementById('hs_state');
   if(!cacheOK()){toast('الجهاز مش بيدعم التخزين');return}
   if(st)st.textContent='بينزّل الصوت...';
-  fetch(u,{cache:'no-store'}).then(function(r){
-    if(!r.ok)throw new Error('HTTP '+r.status);
-    return caches.open(cfg().cache).then(function(c){return c.put(u,r)});
-  }).then(function(){
+  audioFor(i).then(function(b){
+    if(!b)throw new Error('none');
     if(st)st.textContent='✔ الصوت متخزن على الجهاز — بيشتغل أوفلاين';
     toast('الصوت اتخزن');
   }).catch(function(){
@@ -163,17 +197,15 @@ function inject(i){
   var aud=document.getElementById('hs_aud');
   var u=asrc(i);
   var st=document.getElementById('hs_state');
-  cachedBlob(u).then(function(b){
+  if(st)st.textContent='بيحمّل الصوت...';
+  audioFor(i).then(function(b){
     if(b){
       if(HS.srcUrl)try{URL.revokeObjectURL(HS.srcUrl)}catch(e){}
       HS.srcUrl=URL.createObjectURL(b); aud.src=HS.srcUrl;
-      if(st)st.textContent='✔ الصوت متخزن على الجهاز — بيشتغل أوفلاين';
+      if(st)st.textContent='الصوت جاهز — شغّله من الزرار';
     }else{
       aud.src=u;
-      if(st)st.textContent='بيتظبط مع الكلمات أول ما الصوت يتنزّل';
-      fetch(u,{method:'HEAD',cache:'no-store'}).then(function(r){
-        if(!r.ok&&st)st.textContent='لحن الترنيمة لسه مش مرفوع على السيرفر';
-      }).catch(function(){});
+      if(st)st.textContent='لحن الترنيمة لسه مش مرفوع على السيرفر';
     }
   });
   aud.addEventListener('timeupdate',tick);
@@ -267,7 +299,7 @@ HS.pres=function(i){
   document.getElementById('ps_ttl').textContent=ttl;
   var aud=document.getElementById('ps_aud');
   var u=asrc(i);
-  cachedBlob(u).then(function(b){ aud.src=b?URL.createObjectURL(b):u; try{aud.play().catch(function(){})}catch(e){} });
+  audioFor(i).then(function(b){ aud.src=b?URL.createObjectURL(b):u; try{aud.play().catch(function(){})}catch(e){} });
   aud.addEventListener('loadedmetadata',function(){
     timedSections(i,aud.duration||0).then(function(r){ PS.tim=r.tim; PS.draw(0) });
   });

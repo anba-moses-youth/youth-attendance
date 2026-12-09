@@ -442,6 +442,82 @@ try{
     if(document.readyState==='complete'){setTimeout(bootSeed,200)}else{window.addEventListener('load',function(){setTimeout(bootSeed,200)})}
     setTimeout(bootSeed,1500);
   }catch(e){}
+
+  /* ---- قايمة المخدومين: تعديل/حذف + تراجع ---- */
+  try{
+    vMemList=function(){
+      var list=msorted().filter(function(m){return m.name.includes(q)});
+      var html=list.map(function(m){
+        var sub=(gOf(m)?'<b>'+GN[gOf(m)]+'</b> · ':'')+(esc(best(m))||'بدون رقم')+
+          (m.birthday?' · 🎂 '+num(m.birthday.split('-').reverse().join('/')):'')+
+          (m.points?' · ⭐ '+num(m.points):'')+(m.father?' · '+esc(m.father):'');
+        return '<div class="card" style="padding:12px"><div class="row"><div class="grow" onclick="MTG.edit(\''+m.id+'\')" style="cursor:pointer">'+
+          '<div class="name">'+esc(m.name)+'</div><div class="sub">'+sub+'</div></div></div>'+
+          '<div class="row" style="margin-top:10px;gap:8px">'+
+          '<button class="btn sec" style="flex:1;padding:13px;font-size:17px;font-weight:800" onclick="MTG.edit(\''+m.id+'\')">✏️ تعديل</button>'+
+          '<button class="btn red" style="flex:1;padding:13px;font-size:17px;font-weight:800" onclick="MTG.del(\''+m.id+'\')">🗑 حذف</button>'+
+          '</div></div>';
+      }).join('');
+      $('#mlist').innerHTML=html||'<div class="empty">'+(S.members.length?'لا نتائج':'اضغط + لإضافة مخدوم')+'</div>';
+    };
+    MTG.edit=function(id){
+      var m=(S.members||[]).filter(function(x){return x.id===id})[0]||{name:'',phone:'',parent:'',birthday:'',notes:'',father:'',addr:'',points:0,email:'',qr:''};
+      sheet('<h3>'+(id?'بيانات المخدوم':'مخدوم جديد')+'</h3>'+
+        '<label>الاسم</label><input id="f_name" value="'+esc(m.name)+'">'+
+        '<label>السنة / المجموعة</label>'+gSel('f_g',gOf(m))+
+        '<label>رقم التليفون</label><input id="f_phone" type="tel" value="'+esc(m.phone)+'">'+
+        '<label>رقم ولي الأمر</label><input id="f_parent" type="tel" value="'+esc(m.parent)+'">'+
+        '<label>تاريخ الميلاد</label><input id="f_bd" type="date" value="'+esc(m.birthday)+'">'+
+        '<label>أب الاعتراف</label><input id="f_father" value="'+esc(m.father)+'">'+
+        '<label>العنوان</label><input id="f_addr" value="'+esc(m.addr)+'">'+
+        '<label>الإيميل</label><input id="f_email" type="email" value="'+esc(m.email||'')+'">'+
+        '<label>كود QR</label><input id="f_qr" value="'+esc(m.qr||'')+'">'+
+        '<label>النقاط</label><input id="f_pts" type="number" inputmode="numeric" value="'+(m.points||0)+'">'+
+        '<label>ملاحظات</label><textarea id="f_notes">'+esc(m.notes)+'</textarea>'+
+        '<button class="btn block" style="padding:15px;font-size:18px" onclick="MTG.save(\''+(id||'')+'\')">💾 حفظ</button>'+
+        (id?'<button class="btn sec block" onclick="sendCard(\''+id+'\')">📲 إرسال كارت المخدوم</button>':'')+
+        (id?'<button class="btn red block" style="padding:15px;font-size:18px" onclick="MTG.del(\''+id+'\')">🗑 حذف المخدوم</button>':'')+
+        '<button class="btn sec block" onclick="closeSheet()">إلغاء</button>');
+    };
+    MTG.save=function(id){
+      var name=$('#f_name').value.trim(); if(!name){toast('اكتب الاسم');return}
+      var o={name:name,phone:$('#f_phone').value.trim(),parent:$('#f_parent').value.trim(),birthday:$('#f_bd').value,
+        notes:$('#f_notes').value.trim(),father:$('#f_father').value.trim(),addr:$('#f_addr').value.trim(),
+        email:$('#f_email').value.trim(),qr:$('#f_qr').value.trim(),points:parseInt($('#f_pts').value)||0};
+      var gv=$('#f_g').value;
+      if(id){var mm=S.members.filter(function(x){return x.id===id})[0];Object.assign(mm,o);if(gv)mm.g=gv;else delete mm.g}
+      else{var nm=Object.assign({id:uid()},o);if(gv)nm.g=gv;S.members.push(nm)}
+      save();closeSheet();render();toast('اتحفظ');
+    };
+    MTG.del=function(id){
+      var m=(S.members||[]).filter(function(x){return x.id===id})[0]; if(!m)return;
+      sheet('<h3>حذف '+esc(m.name)+'؟</h3><div class="sub">هيتمسح من القايمة وسجل الحضور والافتقاد. فيه تراجع بعد الحذف.</div>'+
+        '<button class="btn red block" style="padding:15px;font-size:18px" onclick="MTG.del2(\''+id+'\')">أيوه احذف</button>'+
+        '<button class="btn sec block" onclick="closeSheet()">لا</button>');
+    };
+    MTG.del2=function(id){
+      var m=(S.members||[]).filter(function(x){return x.id===id})[0]; if(!m)return;
+      var snap={m:JSON.parse(JSON.stringify(m)),att:{},follow:null};
+      Object.keys(S.sessions||{}).forEach(function(d){if(S.sessions[d]&&S.sessions[d][id])snap.att[d]=S.sessions[d][id]});
+      if(S.follow&&S.follow[id])snap.follow=JSON.parse(JSON.stringify(S.follow[id]));
+      S.members=S.members.filter(function(x){return x.id!==id});
+      Object.keys(S.sessions||{}).forEach(function(d){delete S.sessions[d][id]});
+      if(S.follow)delete S.follow[id];
+      save();closeSheet();render();
+      var old=document.getElementById('undobar'); if(old)old.remove();
+      var b=document.createElement('div'); b.id='undobar';
+      b.style.cssText='position:fixed;bottom:104px;right:12px;left:12px;background:#2b2b2b;color:#fff;border-radius:14px;padding:12px 14px;display:flex;align-items:center;gap:10px;z-index:9999;font-size:16px;font-weight:700;box-shadow:0 4px 14px rgba(0,0,0,.25)';
+      b.innerHTML='<div style="flex:1">اتمسح: '+esc(m.name)+'</div><button onclick="MTG.undo()" style="background:#f2c230;color:#111;border:0;border-radius:10px;padding:11px 16px;font-size:16px;font-weight:800">↩ تراجع</button>';
+      document.body.appendChild(b);
+      MTG.undo=function(){
+        S.members.push(snap.m);
+        Object.keys(snap.att).forEach(function(d){S.sessions[d]=S.sessions[d]||{};S.sessions[d][snap.m.id]=snap.att[d]});
+        if(snap.follow){S.follow=S.follow||{};S.follow[snap.m.id]=snap.follow}
+        save();render();var e=document.getElementById('undobar');if(e)e.remove();toast('رجعت القايمة زي ما كانت');
+      };
+      setTimeout(function(){var e=document.getElementById('undabar')||document.getElementById('undobar');if(e)e.remove()},12000);
+    };
+  }catch(e){}
   try{render()}catch(e){}
 }catch(e){}
 })();

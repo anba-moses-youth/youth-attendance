@@ -753,7 +753,7 @@ try{
     }
     function songsSave(list){var o=LD();o.songs=list;SV(o)}
     function songsScr(){
-      var l=songsGet(),q2=(LDo().sq2||'');
+      var l=songsGet(),q2=(LD().sq2||'');
       var h2='<div class="card" style="background:#f2c230"><div class="name" style="font-size:22px">ترانيم وألحان</div><div class="sub" style="color:#3a3320">'+N(l.length)+' ترنيمة · كل واحدة بكلماتها وصوتها</div></div>';
       h2+='<div class="card"><input id="sq2" placeholder="🔍 ابحث باسم الترنيمة" value="'+E(q2)+'" oninput="MTG.sq(this.value)" style="margin-bottom:0"></div>';
       var list=l.map(function(s,i){return {s:s,i:i}}).filter(function(x){return !q2||x.s.t.indexOf(q2)>=0});

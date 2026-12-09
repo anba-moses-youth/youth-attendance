@@ -143,7 +143,17 @@ function sourceOf(i){
 function audioFor(i){
   return cachedKey(i).then(function(b){
     if(b)return {kind:'blob',blob:b,cached:true};
-    return sourceOf(i);
+    return loadLinks().then(function(){
+      var k=anum(i);
+      if(LINKS[k]){
+        var u=LINKS[k];
+        if(!cacheOK())return {kind:'url',url:u};
+        return caches.match(u).then(function(m){return {kind:'url',url:u,cached:!!m}}).catch(function(){return {kind:'url',url:u}});
+      }
+      return buildB64(i).then(function(bl){return {kind:'blob',blob:bl}}).catch(function(){
+        return {kind:'url',url:cfg().base+k+cfg().ext};
+      });
+    });
   }).catch(function(){return {kind:'none'}});
 }
 function applySrc(aud,i,st){
@@ -154,7 +164,7 @@ function applySrc(aud,i,st){
       if(st)st.textContent=r.cached?'✔ الصوت متخزن على الجهاز — بيشتغل أوفلاين':'الصوت جاهز — شغّله من الزرار';
     }else if(r.kind==='url'){
       aud.src=r.url;
-      if(st)st.textContent='الصوت جاهز — شغّله من الزرار';
+      if(st)st.textContent=r.cached?'✔ الصوت متخزن على الجهاز — بيشتغل أوفلاين':'الصوت جاهز — شغّله من الزرار';
     }else if(st)st.textContent='لحن الترنيمة لسه مش مرفوع على السيرفر';
     return r;
   });
@@ -170,13 +180,18 @@ function dl(i){
   var st=document.getElementById('hs_state');
   if(!cacheOK()){toast('الجهاز مش بيدعم التخزين');return}
   if(st)st.textContent='بينزّل الصوت...';
-  sourceOf(i).then(function(r){
-    if(r.kind==='blob'){
-      return caches.open(cfg().cache).then(function(c){return c.put('aud:'+anum(i),new Response(r.blob))});
+  loadLinks().then(function(){
+    var k=anum(i), u=LINKS[k];
+    if(u){
+      /* بنخزّن الرد كما هو (حتى لو opaque) والـservice worker بيقدمه أوفلاين */
+      var req=new Request(u,{mode:'no-cors'});
+      return fetch(req).then(function(res){
+        if(res.type!=='opaque'&&!res.ok)throw new Error('HTTP '+res.status);
+        return caches.open(cfg().cache).then(function(c){return c.put(u,res)});
+      }).then(function(){return caches.match(u)}).then(function(m){ if(!m)throw new Error('nostore') });
     }
-    return fetch(r.url,{cache:'no-store'}).then(function(res){
-      if(!res.ok)throw new Error('HTTP '+res.status);
-      return caches.open(cfg().cache).then(function(c){return c.put('aud:'+anum(i),res)});
+    return buildB64(i).then(function(bl){
+      return caches.open(cfg().cache).then(function(c){return c.put('aud:'+k,new Response(bl))});
     });
   }).then(function(){
     if(st)st.textContent='✔ الصوت متخزن على الجهاز — بيشتغل أوفلاين';

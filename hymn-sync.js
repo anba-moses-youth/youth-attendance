@@ -129,17 +129,36 @@ function buildB64(i){
     return new Blob([u8],{type:'audio/mpeg'});
   });
 }
-function audioFor(i){
-  var key='b64:'+anum(i);
-  if(cacheOK()){
-    return caches.open(cfg().cache).then(function(c){return c.match(key)}).then(function(r){return r?r.blob():null}).then(function(b){
-      if(b)return b;
-      return buildB64(i);
-    }).catch(function(){return null});
-  }
-  return buildB64(i).catch(function(){return null});
+function cachedKey(i){var k='aud:'+anum(i);return cacheOK()?caches.open(cfg().cache).then(function(c){return c.match(k)}).then(function(r){return r?r.blob():null}).catch(function(){return null}):Promise.resolve(null)}
+/* ترتيب المصادر: كاش الجهاز → لينك مباشر من links.json → base64 في الريبو → audio/NN.mp3 */
+function sourceOf(i){
+  return loadLinks().then(function(){
+    var k=anum(i);
+    if(LINKS[k])return {kind:'url',url:LINKS[k]};
+    return buildB64(i).then(function(bl){return {kind:'blob',blob:bl}}).catch(function(){
+      return {kind:'url',url:cfg().base+k+cfg().ext};
+    });
+  });
 }
-
+function audioFor(i){
+  return cachedKey(i).then(function(b){
+    if(b)return {kind:'blob',blob:b,cached:true};
+    return sourceOf(i);
+  }).catch(function(){return {kind:'none'}});
+}
+function applySrc(aud,i,st){
+  return audioFor(i).then(function(r){
+    if(r.kind==='blob'){
+      if(HS.srcUrl)try{URL.revokeObjectURL(HS.srcUrl)}catch(e){}
+      HS.srcUrl=URL.createObjectURL(r.blob); aud.src=HS.srcUrl;
+      if(st)st.textContent=r.cached?'✔ الصوت متخزن على الجهاز — بيشتغل أوفلاين':'الصوت جاهز — شغّله من الزرار';
+    }else if(r.kind==='url'){
+      aud.src=r.url;
+      if(st)st.textContent='الصوت جاهز — شغّله من الزرار';
+    }else if(st)st.textContent='لحن الترنيمة لسه مش مرفوع على السيرفر';
+    return r;
+  });
+}
 /* ---------- التخزين المحلي (تنزيل مرة واحدة) ---------- */
 function cacheOK(){try{return 'caches' in window}catch(e){return false}}
 function cachedBlob(u){
@@ -151,12 +170,19 @@ function dl(i){
   var st=document.getElementById('hs_state');
   if(!cacheOK()){toast('الجهاز مش بيدعم التخزين');return}
   if(st)st.textContent='بينزّل الصوت...';
-  audioFor(i).then(function(b){
-    if(!b)throw new Error('none');
+  sourceOf(i).then(function(r){
+    if(r.kind==='blob'){
+      return caches.open(cfg().cache).then(function(c){return c.put('aud:'+anum(i),new Response(r.blob))});
+    }
+    return fetch(r.url,{cache:'no-store'}).then(function(res){
+      if(!res.ok)throw new Error('HTTP '+res.status);
+      return caches.open(cfg().cache).then(function(c){return c.put('aud:'+anum(i),res)});
+    });
+  }).then(function(){
     if(st)st.textContent='✔ الصوت متخزن على الجهاز — بيشتغل أوفلاين';
     toast('الصوت اتخزن');
   }).catch(function(){
-    if(st)st.textContent='الصوت لسه مش مرفوع على السيرفر';
+    if(st)st.textContent='الصوت لسه مش متاح للتنزيل';
     toast('الصوت مش متاح لسه');
   });
 }
@@ -199,16 +225,7 @@ function inject(i){
   var u=asrc(i);
   var st=document.getElementById('hs_state');
   if(st)st.textContent='بيحمّل الصوت...';
-  audioFor(i).then(function(b){
-    if(b){
-      if(HS.srcUrl)try{URL.revokeObjectURL(HS.srcUrl)}catch(e){}
-      HS.srcUrl=URL.createObjectURL(b); aud.src=HS.srcUrl;
-      if(st)st.textContent='الصوت جاهز — شغّله من الزرار';
-    }else{
-      aud.src=u;
-      if(st)st.textContent='لحن الترنيمة لسه مش مرفوع على السيرفر';
-    }
-  });
+  applySrc(aud,i,st);
   aud.addEventListener('timeupdate',tick);
   aud.addEventListener('loadedmetadata',function(){
     HS.dur=aud.duration||0;
@@ -300,7 +317,10 @@ HS.pres=function(i){
   document.getElementById('ps_ttl').textContent=ttl;
   var aud=document.getElementById('ps_aud');
   var u=asrc(i);
-  audioFor(i).then(function(b){ aud.src=b?URL.createObjectURL(b):u; try{aud.play().catch(function(){})}catch(e){} });
+  audioFor(i).then(function(r){
+    if(r.kind==='blob'){aud.src=URL.createObjectURL(r.blob)}else if(r.kind==='url'){aud.src=r.url}
+    try{aud.play().catch(function(){})}catch(e){}
+  });
   aud.addEventListener('loadedmetadata',function(){
     timedSections(i,aud.duration||0).then(function(r){ PS.tim=r.tim; PS.draw(0) });
   });

@@ -7,12 +7,32 @@ function open(){
   try{if(window.XAM&&XAM.home){XAM.home();return}}catch(e){}
   try{if(window.MTG&&MTG.o){MTG.o('xHome');return}}catch(e){}
 }
+
+function libTile(){
+  try{
+    var m=document.getElementById('main');if(!m)return;
+    var t=m.querySelector('.tiles');if(!t)return;
+    if(document.getElementById('libtile'))return;
+    var b=document.createElement('button');
+    b.className='tile';b.id='libtile';
+    b.innerHTML='<div class="emo" style="font-size:64px">\uD83D\uDCDA</div><span>المكتبة</span>';
+    b.onclick=function(){try{window.libDraw()}catch(e){}};
+    var kids=[].slice.call(t.children);
+    var hy=null;
+    for(var i=0;i<kids.length;i++){if((kids[i].textContent||'').indexOf('ترانيم')>-1){hy=kids[i];break}}
+    if(hy&&hy.nextSibling)t.insertBefore(b,hy.nextSibling);else t.insertBefore(b,t.firstChild);
+  }catch(e){}
+}
+function noFloat(){
+  try{var l=document.getElementById('libbtn');if(l){l.style.display='none';l.remove()}}catch(e){}
+}
 function tick(){
   try{
     var m=document.getElementById('main');
     if(!m)return;
     var t=m.querySelector('.tiles');
     if(!t)return;
+    libTile();noFloat();
     var b=document.getElementById('xtile');
     if(!b){
       b=document.createElement('button');

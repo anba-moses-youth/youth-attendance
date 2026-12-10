@@ -47,15 +47,18 @@ function detail(id){
   m.scrollTop=0;
 }
 window.libhyDetail=detail;
+var SIG='';
 function block(){
   var hl=document.getElementById('hl');
   if(!hl)return;
-  var old=document.getElementById('libhysec');
-  if(old)old.remove();
   var q='';
   try{q=((document.getElementById('hq')||{}).value||'').trim()}catch(e){}
   var its=items();
   if(!its.length){pull();return}
+  var sig=its.length+'|'+q;
+  var cur=document.getElementById('libhysec');
+  if(cur&&cur.getAttribute('data-sig')===sig)return;
+  if(cur)cur.remove();
   if(q){
     var nq=String(q).replace(/[\u064B-\u065F]/g,'');
     its=its.filter(function(it){return String(it.title||'').indexOf(nq)>-1});
@@ -66,6 +69,7 @@ function block(){
   }).join('');
   var sec=document.createElement('div');
   sec.id='libhysec';
+  sec.setAttribute('data-sig',sig);
   sec.innerHTML='<h3 style="margin-top:14px">📜 تماجيد وصلوات بالسلايدات <span class="sub">('+num(its.length)+')</span></h3>'+rows;
   hl.appendChild(sec);
 }
@@ -86,5 +90,5 @@ var V0=window.vHy;
 if(typeof V0==='function'){
   window.vHy=function(){var r=V0.apply(this,arguments);setTimeout(block,80);return r};
 }
-try{setTimeout(function(){block();pull()},1500)}catch(e){}
+try{setInterval(function(){block();pull()},1200)}catch(e){}
 })();

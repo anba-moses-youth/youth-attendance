@@ -462,7 +462,7 @@ function __upd(){try{var b=document.getElementById('bk3');if(!b)return;var on=!!
   window.addEventListener('popstate',function(e){
     var st=e.state;
     if(st&&st.__s&&__H[st.__s]){__H[st.__s](st.__a);}
-    else{var o=document.getElementById('hy3p');if(o)o.remove();window.__lib=0;window.__read=0;__fixUI();}
+    else{var o=document.getElementById('hy3p');if(o)o.remove();window.__lib=0;window.__read=0;try{if(typeof window.go==='function')window.go('home')}catch(e){}__fixUI();}
     __upd();
   });
 })();
@@ -473,6 +473,7 @@ function __fixUI(){
     var u=document.getElementById('updbtn');if(u)u.style.display=lib?'':'none';
     var ins=document.getElementById('instbtn');if(ins)ins.style.display=(lib||read)?'none':'';
     var lb=document.getElementById('libbtn');if(lb)lb.style.display=read?'none':'';
+    if(window.__offReady){var hd=document.getElementById('hd'),d=document.getElementById('offchip');if(hd&&(!d||d.parentNode!==hd)){try{offchip('جاهز أوف لاين ✓','#1d6b34')}catch(e){}}}
   }catch(e){}
 }
 setInterval(__fixUI,900);

@@ -476,7 +476,32 @@ window.bk3Back=function(){
   setTimeout(__upd,300);
 })();
 
-/* زرار «مقاطع» للترنيمة: متوقف لحد ما نوصل لكلمات الترنيمة من داخل التطبيق */
+/* ===== زرار «عرض مقاطع» جنب «عرض سلايدات» في شاشة الترنيمة ===== */
+function hy3qbtn(){
+  try{
+    var bs=[].slice.call(document.querySelectorAll('button')).filter(function(b){return /عرض\s*\d*\s*كسلايدات/.test(b.textContent||'')});
+    if(!bs.length)return;
+    if(document.getElementById('hy3qbtn'))return;
+    var nb=document.createElement('button');nb.id='hy3qbtn';nb.type='button';
+    nb.textContent='📖 عرض مقاطع (ربع ربع)';
+    nb.setAttribute('style','width:100%;padding:14px;font:bold 17px inherit;background:#2b2410;color:#f2c230;border:0;border-radius:14px;margin:8px 0 12px');
+    nb.onclick=function(){
+      var idx=0,ttl='';
+      try{var d=nb.closest('details');if(d){idx=+(d.getAttribute('data-i')||0);var sm=d.querySelector('summary');if(sm)ttl=(sm.textContent||'').trim()}}catch(e){}
+      var list=[];
+      try{list=(window.hyAll&&window.hyAll())||(window.hysList&&window.hysList())||[]}catch(e){}
+      var x=list[idx];
+      if(!x&&ttl){x=list.filter(function(y){return String((y&&y.title)||'').trim()===ttl})[0]}
+      var txt='';
+      if(x){txt=String(x.text||'');if(!txt&&window.ppSlides){try{txt=(window.ppSlides(x)||[]).join('\n')}catch(e){}}}
+      if(!txt){try{toast3('مش لاقي كلمات الترنيمة دي')}catch(e){};return}
+      var item={id:'__hy'+idx,title:(x&&x.title)||ttl||'ترنيمة',text:txt};
+      libPlay(item,0);
+    };
+    bs[0].parentNode.insertBefore(nb,bs[0].nextSibling);
+  }catch(e){}
+}
+setInterval(hy3qbtn,1200);
 
 
 })();

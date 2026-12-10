@@ -28,13 +28,17 @@ input[type=file]{display:none}
 </style>
 </head>
 <body>
-<input type="file" id="file" accept="image/*">
+<input type="file" id="file" accept="image/*" multiple>
 <h1>تجربة الصور والفلتر</h1>
+<div class="note" style="background:#fff8dc">
+دوس «اختار صورة» ← اختار من المعرض. لو الزرار مفتحش، افتح اللينك في كروم مش جوه واتساب.
+</div>
 <div class="note">
 دي صفحة تجربة بس — الأسماء وهمية. اضغط «اختار صورة» وهات صورة من الكاميرا أو المعرض، وهتشوفها جنب الاسم وتفضل موجودة بعد ما تقفل الصفحة وتفتحها تاني.
 </div>
 <div class="chips" id="chips"></div>
 <div class="stat" id="stat"></div>
+<div id="msg" style="display:none;background:#e8f6ec;border:2px solid #7ac48f;color:#1d6b34;border-radius:14px;padding:12px;margin:0 0 12px;text-align:center;font-weight:800"></div>
 <div id="list"></div>
 <div class="stat" style="margin-top:18px">
 <button class="btn red" id="wipe">امسح كل الصور التجريبية</button>
@@ -153,16 +157,38 @@ function pick(id){
   inp.click();
 }
 
+function msg(t){var d=document.getElementById('msg');if(!d)return;d.textContent=t;d.style.display='block';clearTimeout(window.__mt);window.__mt=setTimeout(function(){d.style.display='none'},6000)}
+
 document.getElementById('file').addEventListener('change',function(){
-  var f=this.files&&this.files[0];
-  if(!f||!pending)return;
+  var files=[].slice.call(this.files||[]);
+  if(!files.length)return;
   var who=pending;pending=null;
-  shrink(f).then(function(dataUrl){
-    return idbPut(who,dataUrl).then(function(ok){
-      if(ok){PHOTO[who]=dataUrl;render()}
-      else alert('مش قادر أحفظ الصورة على الجهاز');
+  var targets=[];
+  if(files.length===1){
+    targets=[who||(MEMBERS.filter(function(m){return !PHOTO[m.id]})[0]||MEMBERS[0]).id];
+  }else{
+    /* أكتر من صورة: وزّعهم بالترتيب على اللي لسه من غير صورة، ولو خلصوا كمّل من الأول */
+    var free=MEMBERS.filter(function(m){return !PHOTO[m.id]}).map(function(m){return m.id});
+    var rest=MEMBERS.map(function(m){return m.id}).filter(function(id){return free.indexOf(id)<0});
+    var pool=free.concat(rest);
+    files.forEach(function(f,i){targets.push(pool[i%pool.length])});
+  }
+  var done=0,fail=0;
+  var chain=Promise.resolve();
+  files.forEach(function(f,i){
+    chain=chain.then(function(){
+      return shrink(f).then(function(dataUrl){
+        return idbPut(targets[i],dataUrl).then(function(ok){
+          if(ok){PHOTO[targets[i]]=dataUrl;done++}else fail++;
+        });
+      }).catch(function(){fail++});
     });
-  }).catch(function(){alert('الصورة مش واضحة، جرب تاني')});
+  });
+  chain.then(function(){
+    render();
+    if(done)msg('اتحفظت '+ar(done)+' صورة'+(fail?' — '+ar(fail)+' مش واضحة':''));
+    else alert('الصور مش واضحة، جرب تاني');
+  });
 });
 
 document.getElementById('wipe').onclick=function(){

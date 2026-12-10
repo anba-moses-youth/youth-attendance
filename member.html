@@ -90,7 +90,11 @@ var key=isoWeek(new Date());
 crypto.subtle.digest('SHA-256',new TextEncoder().encode(SECRET+key)).then(function(h){
   var tk=hex(h).slice(0,8).toUpperCase();
   if(tk!==String(W).toUpperCase()){ card('<div class="big" style="font-size:24px">⛔ الكود ده قديم</div><div class="sub" style="font-size:18px;margin-top:10px">خد كود الأسبوع من الخادم</div>'); return }
-  if(!winOK()){ card('<div class="big" style="font-size:24px">⛔ الكود مش شغال دلوقتي</div><div class="sub" style="font-size:18px;margin-top:10px">التسجيل من ٦ لـ٧ يوم الجمعة</div>'); return }
+  if(!winOK()){
+    var nd=new Date(), hh=nd.getHours()+nd.getMinutes()/60;
+    var msg = (nd.getDay()===5 && hh>=WIN_TO) ? '⛔ التسجيل قفل' : '⏰ التسجيل يفتح ٦:٠٠ مساءً يوم الجمعة';
+    var sub = (nd.getDay()===5 && hh>=WIN_TO) ? 'الاجتماع خلص، التسجيل قفل' : 'التسجيل يوم الجمعة من ٦ لـ٧ بس';
+    card('<div class="big" style="font-size:24px">'+msg+'</div><div class="sub" style="font-size:18px;margin-top:10px">'+sub+'</div>'); return }
   var c=get();
   if(c&&c.week===key&&c.name){ done(c); return }
   card('<div class="big" style="font-size:24px">✍️ سجّل حضورك</div><div class="sub" style="margin:8px 0 12px">اكتب اسمك زي ما هو في كشف الاجتماع</div><input id="nm" placeholder="اسمك" style="width:100%;padding:14px;border-radius:12px;border:1.5px solid #c9a227;font:inherit;font-size:19px;text-align:center"><button id="go" class="sld" style="margin-top:12px">سجّل حضوري</button>');

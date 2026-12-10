@@ -165,10 +165,17 @@ window.libPlay=function(id,from){
   var i=Math.max(0,Math.min(lines.length-1,from|0));
   function fit(){
     var b=document.getElementById('hy3b'),t=document.getElementById('hy3t');if(!b||!t)return;
-    var W=Math.max(80,b.clientWidth-12),H=Math.max(80,b.clientHeight-12);t.style.width=W+'px';
-    var lo=12,hi=190,best=lo;
-    for(var k=0;k<14;k++){var mid=(lo+hi)/2;t.style.fontSize=mid+'px';if(t.scrollHeight<=H&&t.scrollWidth<=W+1){best=mid;lo=mid}else{hi=mid}}
-    t.style.fontSize=Math.max(12,Math.floor(best))+'px';
+    var W=Math.max(80,b.clientWidth-14),H=Math.max(80,b.clientHeight-14);t.style.width=W+'px';
+    /* الأول: قد إيه أكبر خط يخلي الشطر في سطر واحد */
+    t.style.whiteSpace='nowrap';
+    var lo=12,hi=170,best=0;
+    for(var k=0;k<18;k++){var mid=(lo+hi)/2;t.style.fontSize=mid+'px';if(t.scrollWidth<=W){best=mid;lo=mid}else{hi=mid}}
+    if(best>=34){t.style.fontSize=Math.floor(best)+'px';return}
+    /* لو السطر طويل: نسمح بسطرين-تلاتة كحد أقصى ونصغّر لحد ما يدخل */
+    t.style.whiteSpace='pre-wrap';
+    var ok=20;
+    for(var s=170;s>=20;s-=4){t.style.fontSize=s+'px';if(t.scrollHeight<=H&&t.scrollWidth<=W){ok=s;break}}
+    t.style.fontSize=ok+'px';
   }
   function draw(){var t=document.getElementById('hy3t');if(t)t.textContent=lines[i];var c=document.getElementById('hy3i');if(c)c.textContent=(i+1)+' / '+lines.length;fit()}
   function go(d){var n=i+d;if(n<0||n>=lines.length)return;i=n;draw()}

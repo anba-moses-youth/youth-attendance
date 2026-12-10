@@ -137,6 +137,6 @@ function done(c){
  window.ATTSYNC={ get ready(){return !!(window.ATTFX&&ATTFX.ready)}, cfg:null, push:function(rec){ try{ if(window.ATTFX) return ATTFX.push(rec) }catch(e){} try{var q=JSON.parse(localStorage.getItem('att.queue.v1'))||[]; q.push(rec); localStorage.setItem('att.queue.v1',JSON.stringify(q.slice(-200)))}catch(e){} return false } };
 })();
 </script>
-<script src="attfx.js?v=3"></script>
+<script src="attfx.js?v=4"></script>
 </body>
 </html>

@@ -1,27 +1,38 @@
 /* آية الأسبوع المشتركة — ملف إضافي بس، مش بيغيّر أي شاشة موجودة.
    الآية بتتخزن في Firestore (مشروع anba-moses) فبتظهر على كل الأجهزة،
-   وأزرار «ضيف آية الأسبوع» / «تعديل الآية» بتظهر للخادم بس
-   (الجهاز اللي فتح قايمة المخدومين بكودها).
-   لو السيرفر مش متاح أو رفض، التطبيق بيفضل شغال بالنسخة المحلية زي الأول. */
+   وأزرار «ضيف آية الأسبوع» / «تعديل الآية» بتظهر للخادم بس.
+   قواعد الأمان: السيرفر عمره ما يمسح آية موجودة على الجهاز،
+   والجهاز عمره ما يمسح آية موجودة على السيرفر — والنسخة المحلية ليها نسخة احتياطية
+   بترجّعها لو أي حد مسحها. */
 (function(){
 'use strict';
 if(window.__verseShared)return;window.__verseShared=1;
 
 var CFG=window.ATT_FB_CFG||{apiKey:'AIzaSyCDQM6oBqcXeXgpp8UcmzoKo-vdemdkTh0',projectId:'anba-moses'};
 var DOC='https://firestore.googleapis.com/v1/projects/'+CFG.projectId+'/databases/(default)/documents/meta/verse?key='+CFG.apiKey;
-var LS='mtg.v1', LASTK='verse.sync.v1';
+var LS='mtg.v1', LASTK='verse.sync.v1', BAK='verse.bak.v1';
 
 function ld(){try{return JSON.parse(localStorage.getItem(LS))||{}}catch(e){return {}}}
 function sv(o){try{localStorage.setItem(LS,JSON.stringify(o))}catch(e){}}
 function isAdmin(){try{return !!(window.LK&&LK.open&&LK.open())}catch(e){return false}}
 function home(){try{if(typeof vHome==='function'){vHome();return true}}catch(e){}try{if(window.vHome){window.vHome();return true}}catch(e){}return false}
+function cur(){var v=ld().verse||{};return {text:String(v.text||''),ref:String(v.ref||'')}}
+function bak(){try{var b=JSON.parse(localStorage.getItem(BAK)||'null');return (b&&b.text)?b:null}catch(e){return null}}
+function setBak(text,ref){if(!text)return;try{localStorage.setItem(BAK,JSON.stringify({text:String(text),ref:String(ref||'')}))}catch(e){}}
+
+function writeLocal(text,ref){
+  if(!String(text||'').trim())return false;
+  var o=ld();o.verse={text:String(text),ref:String(ref||'')};sv(o);setBak(text,ref);return true;
+}
 
 function applyVerse(text,ref){
-  var o=ld(),v=o.verse||{};
-  if(v.text===text&&(v.ref||'')===(ref||''))return false;
-  o.verse={text:text||'',ref:ref||''};sv(o);
+  if(!String(text||'').trim())return false;
+  var c=cur();
+  if(c.text===String(text)&&c.ref===String(ref||'')){setBak(text,ref);return false}
+  writeLocal(text,ref);
   return true;
 }
+
 function rerender(){
   try{var c=document.getElementById('vcard');if(c&&c.parentNode)c.parentNode.removeChild(c)}catch(e){}
   home();hideForMembers();
@@ -38,11 +49,21 @@ function hideForMembers(){
   }catch(e){}
 }
 
+/* حارس: لو أي حد مسح الآية من الجهاز، نرجّعها من النسخة الاحتياطية */
+function guard(){
+  try{
+    var c=cur();
+    if(c.text){setBak(c.text,c.ref);return}
+    var b=bak();
+    if(b&&b.text){writeLocal(b.text,b.ref);rerender()}
+  }catch(e){}
+}
+
 function pull(){
   return fetch(DOC+'&x='+Date.now(),{cache:'no-store'}).then(function(r){
     if(r.status===404){
-      var v=ld().verse||{};
-      if(v.text&&isAdmin())push(v.text,v.ref||'');
+      var c0=cur()||bak();
+      if(c0&&c0.text&&isAdmin())push(c0.text,c0.ref||'');
       return null;
     }
     if(!r.ok)return null;return r.json();
@@ -51,7 +72,7 @@ function pull(){
     var t=(j.fields.text&&j.fields.text.stringValue)||'';
     var f=(j.fields.ref&&j.fields.ref.stringValue)||'';
     var at=(j.fields.at&&j.fields.at.stringValue)||'';
-    if(!t)return false;
+    if(!String(t).trim())return false;            /* السيرفر فاضي: مانمسحش المحلي */
     if(at&&localStorage.getItem(LASTK)===at)return false;
     if(at)try{localStorage.setItem(LASTK,at)}catch(e){}
     if(applyVerse(t,f)){rerender();return true}
@@ -60,12 +81,14 @@ function pull(){
 }
 
 function push(text,ref){
+  if(!String(text||'').trim())return Promise.resolve(false);
   var at=new Date().toISOString();
-  var body={fields:{text:{stringValue:String(text||'')},ref:{stringValue:String(ref||'')},at:{stringValue:at}}};
+  var body={fields:{text:{stringValue:String(text)},ref:{stringValue:String(ref||'')},at:{stringValue:at}}};
   return fetch(DOC,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})
     .then(function(r){
       if(!r.ok)throw new Error('denied');
       try{localStorage.setItem(LASTK,at)}catch(e){}
+      setBak(text,ref);
       return true;
     })
     .catch(function(){
@@ -82,17 +105,17 @@ function wrapSave(){
     var orig=MTG.verseSave;
     MTG.verseSave=function(){
       orig.apply(this,arguments);
-      var v=ld().verse||{};
-      push(v.text||'',v.ref||'');
+      var c=cur();
+      if(c.text){push(c.text,c.ref);setBak(c.text,c.ref)}
       setTimeout(rerender,400);
     };
     MTG.verseSave.__vs=1;
   }catch(e){}
 }
 
-setTimeout(function(){wrapSave();hideForMembers();},800);
-setInterval(function(){wrapSave();hideForMembers()},1500);
-setInterval(pull,60000);
-setTimeout(pull,600);
-document.addEventListener('visibilitychange',function(){if(!document.hidden)pull()});
+setTimeout(function(){wrapSave();guard();hideForMembers();},800);
+setInterval(function(){wrapSave();guard();hideForMembers()},2000);
+setInterval(pull,45000);
+setTimeout(pull,500);
+document.addEventListener('visibilitychange',function(){if(!document.hidden){guard();pull()}});
 })();

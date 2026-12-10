@@ -115,13 +115,16 @@ function watch(){
     S.db.collection(COL).where('week','==',isoWeek()).onSnapshot(function(snap){
       if(S.first){
         S.first=false;
-        S.count=snap.size;
+        var n0=0;snap.forEach(function(dc){if(!/^\s*تجرب/.test(String((dc.data()||{}).name||'')))n0++});
+        S.count=n0;
         chip();
         return;
       }
       snap.docChanges().forEach(function(ch){
         if(ch.type!=='added')return;
         var d=ch.doc.data()||{};
+        var nm=String(d.name||'');
+        if(/^\s*تجرب/.test(nm)){ say('🧪 تسجيل تجربة: '+nm+' (مش محسوب)'); return; }
         S.count++;
         beep();vib();
         say('✅ '+(d.name||'حد')+' حضر'+(d.isNew?' (جديد)':''));

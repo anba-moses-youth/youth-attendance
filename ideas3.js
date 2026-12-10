@@ -143,7 +143,7 @@ window.libOpen=function(id){
   m.innerHTML=body;m.scrollTop=0;
 };
 window.libJump=function(id){try{var e=document.getElementById(id);if(e)e.scrollIntoView({behavior:'smooth',block:'start'})}catch(x){}};
-var LOGO='data:image/jpeg;base64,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';
+var LOGO='church-logo.svg';
 var CHURCH='كنيسة السيدة العذراء مريم، دير أبو حنس';
 var MEET='اجتماع القوى الأنبا موسى الأسود - شباب';
 var hy3New=function(id,from){
@@ -155,54 +155,57 @@ var hy3New=function(id,from){
   if(!lines.length)return;
   var old=document.getElementById('hy3p');if(old)old.remove();
   var o=document.createElement('div');o.id='hy3p';
-  o.setAttribute('style','position:fixed;inset:0;z-index:100001;background:#000;color:#f0d27a;display:flex;flex-direction:column;direction:rtl;font-family:Arial,Tahoma,sans-serif;overflow:hidden');
+  o.setAttribute('style','position:fixed;inset:0;z-index:100001;background:#000;color:#f2d47f;direction:rtl;font-family:Arial,Tahoma,sans-serif;overflow:hidden');
   o.innerHTML=
-   '<div style="position:absolute;inset:5px;border:1.5px solid #d4af37;border-radius:8px;pointer-events:none;z-index:4;box-shadow:0 0 0 1px rgba(212,175,55,.35) inset"></div>'+
-   '<div style="position:absolute;top:14px;left:14px;width:52px;height:52px;z-index:3"><img src="'+LOGO+'" alt="" style="width:100%;height:100%;border-radius:50%;border:1px solid #c9a227"></div>'+
-   '<div style="position:absolute;top:14px;right:16px;font-size:30px;line-height:1;color:#e8c46a;z-index:3">\u271D</div>'+
-   '<div id="hy3b" style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:70px 16px 8px;overflow:hidden">'+
-     '<div id="hy3cop" style="color:#e9e2c8;text-align:center;margin-bottom:10px;display:none;direction:ltr;font-weight:bold"></div>'+
-     '<div id="hy3t" style="font-weight:bold;text-align:center;color:#f2d47f;text-shadow:0 0 10px rgba(201,162,39,.35);line-height:1.35;white-space:pre-wrap"></div>'+
+   '<div style="position:absolute;inset:0.7%;border:1.5px solid #d4af37;border-radius:6px;pointer-events:none;z-index:4"></div>'+
+   '<img src="'+LOGO+'" alt="" style="position:absolute;top:2%;left:2%;width:12%;height:auto;z-index:3">'+
+   '<div style="position:absolute;top:2.5%;right:2.5%;font-size:3.2vh;line-height:1;color:#e8c46a;z-index:3">\u271D</div>'+
+   '<div style="position:absolute;top:4.6%;left:12%;right:12%;text-align:center;color:#e8c46a;font-weight:bold;font-size:2.5vh;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;z-index:3" id="hy3title"></div>'+
+   '<div id="hy3b" style="position:absolute;top:14%;bottom:12.5%;left:3%;right:3%;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;overflow:hidden">'+
+     '<div id="hy3cop" style="color:#e9e2c8;text-align:center;margin:0 0 2vh;display:none;direction:ltr;font-weight:bold"></div>'+
+     '<div id="hy3t" style="font-weight:bold;text-align:center;color:#f2d47f;line-height:1.6;white-space:pre-wrap;text-shadow:0 0 10px rgba(201,162,39,.3)"></div>'+
    '</div>'+
-   '<div style="display:flex;align-items:center;gap:8px;padding:0 16px 8px;flex:0 0 auto">'+
-     '<span id="hy3i" style="color:#c9a227;font:bold 12px inherit;opacity:.85;direction:ltr;unicode-bidi:isolate"></span>'+
-     '<div style="flex:1"></div>'+
-     '<button id="hy3m" style="font:bold 14px inherit;padding:9px 14px;border:0;border-radius:8px;background:#a51d1d;color:#fff">القائمة</button>'+
-     '<button id="hy3pv" style="font:bold 14px inherit;padding:9px 12px;border:1px solid #c9a227;border-radius:8px;background:#111;color:#f2d47f">\u25B6 السابق</button>'+
-     '<button id="hy3n" style="font:bold 14px inherit;padding:9px 12px;border:1px solid #c9a227;border-radius:8px;background:#111;color:#f2d47f">التالي \u25C0</button>'+
+   '<div style="position:absolute;bottom:10.5%;left:0;right:0;display:flex;align-items:center;gap:2%;padding:0 2.5%">'+
+     '<span id="hy3i" style="color:#c9a227;font-weight:bold;font-size:1.6vh;direction:ltr;unicode-bidi:isolate;opacity:.9;margin-right:auto;order:9"></span>'+
+     '<button id="hy3m" style="font:bold 1.7vh inherit;padding:1.1vh 2.2vh;border:0;border-radius:1vh;background:#a51d1d;color:#fff">القائمة</button>'+
+     '<button id="hy3pv" style="font:bold 1.7vh inherit;padding:1.1vh 1.8vh;border:1px solid #c9a227;border-radius:1vh;background:#111;color:#f2d47f">\u25B6 السابق</button>'+
+     '<button id="hy3n" style="font:bold 1.7vh inherit;padding:1.1vh 1.8vh;border:1px solid #c9a227;border-radius:1vh;background:#111;color:#f2d47f">التالي \u25C0</button>'+
    '</div>'+
-   '<div style="background:#14213d;color:#fff;padding:5px 9px;display:flex;align-items:center;gap:7px;flex:0 0 auto">'+
-     '<img src="'+LOGO+'" alt="" style="width:24px;height:24px;border-radius:50%;flex:0 0 auto">'+
-     '<div style="flex:1;min-width:0;text-align:center;line-height:1.35">'+
-       '<div style="font:bold 10.5px inherit;white-space:normal;word-break:break-word">'+CHURCH+'</div>'+
-       '<div style="font:bold 10.5px inherit;opacity:.9;white-space:normal;word-break:break-word">'+MEET+'</div>'+
+   '<div style="position:absolute;bottom:0;left:0;right:0;height:10%;background:#14213d;color:#fff;display:flex;align-items:center;gap:2%;padding:0 2%">'+
+     '<img src="'+LOGO+'" alt="" style="width:7vh;height:7vh;object-fit:contain;flex:0 0 auto">'+
+     '<div style="flex:1;min-width:0;text-align:center;line-height:1.3">'+
+       '<div style="font:bold 1.5vh inherit;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+CHURCH+'</div>'+
+       '<div style="font:bold 1.4vh inherit;opacity:.9;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+MEET+'</div>'+
      '</div></div>';
   document.body.appendChild(o);
-  var i=Math.max(0,Math.min(lines.length-1,from|0));
+  var i2=Math.max(0,Math.min(lines.length-1,from|0));
   function fit(){
     var b=document.getElementById('hy3b'),t=document.getElementById('hy3t'),c=document.getElementById('hy3cop');
     if(!b||!t)return;
-    var W=Math.max(80,b.clientWidth-12),H=Math.max(60,b.clientHeight-(c&&c.style.display!=='none'?c.offsetHeight+12:8));
+    var W=Math.max(80,b.clientWidth-6),H=Math.max(60,b.clientHeight-6);
     t.style.width=W+'px';
+    var copH=(c&&c.style.display!=='none')?(c.offsetHeight+8):0;
+    var avail=Math.max(50,H-copH);
     t.style.whiteSpace='nowrap';
-    var lo=11,hi=140,best=0;
+    var lo=10,hi=120,best=0;
     for(var k=0;k<18;k++){var mid=(lo+hi)/2;t.style.fontSize=mid+'px';if(t.scrollWidth<=W){best=mid;lo=mid}else{hi=mid}}
-    if(best>=30){t.style.fontSize=Math.floor(best)+'px'}
+    if(best>=26){t.style.fontSize=Math.floor(best)+'px'}
     else{
-      t.style.whiteSpace='pre-wrap';var ok=18;
-      for(var s2=140;s2>=16;s2-=3){t.style.fontSize=s2+'px';var maxH=Math.min(H,Math.round(s2*1.35*3)+6);if(t.scrollHeight<=maxH&&t.scrollWidth<=W){ok=s2;break}}
+      t.style.whiteSpace='pre-wrap';var ok=16;
+      for(var s2=120;s2>=14;s2-=2){t.style.fontSize=s2+'px';var maxH=Math.min(avail,Math.round(s2*1.6*3)+6);if(t.scrollHeight<=maxH&&t.scrollWidth<=W){ok=s2;break}}
       t.style.fontSize=ok+'px';
     }
-    if(c&&c.style.display!=='none'){var cs=Math.max(13,Math.min(34,Math.round(parseFloat(t.style.fontSize)*0.62)));c.style.fontSize=cs+'px'}
+    if(c&&c.style.display!=='none'){var cs=Math.max(12,Math.min(30,Math.round(parseFloat(t.style.fontSize)*0.6)));c.style.fontSize=cs+'px'}
   }
   function draw(){
-    var t=document.getElementById('hy3t'),c=document.getElementById('hy3cop');
-    if(t)t.textContent=lines[i];
-    if(c){if(cops[i]){c.textContent=cops[i];c.style.display='block'}else{c.textContent='';c.style.display='none'}}
-    var n=document.getElementById('hy3i');if(n)n.textContent=(i+1)+' / '+lines.length;
+    var t=document.getElementById('hy3t'),c=document.getElementById('hy3cop'),ti=document.getElementById('hy3title');
+    if(ti)ti.textContent=it.title||'';
+    if(t)t.textContent=lines[i2];
+    if(c){if(cops[i2]){c.textContent=cops[i2];c.style.display='block'}else{c.textContent='';c.style.display='none'}}
+    var n=document.getElementById('hy3i');if(n)n.textContent=(i2+1)+' / '+lines.length;
     fit();
   }
-  function go(d){var n=i+d;if(n<0||n>=lines.length)return;i=n;draw()}
+  function go(d){var n=i2+d;if(n<0||n>=lines.length)return;i2=n;draw()}
   document.getElementById('hy3m').onclick=function(){o.remove()};
   document.getElementById('hy3n').onclick=function(){go(1)};
   document.getElementById('hy3pv').onclick=function(){go(-1)};
@@ -213,43 +216,6 @@ var hy3New=function(id,from){
   window.addEventListener('resize',fit);
   draw();
 };
-window.libDraw=libDraw;
-window.libTab=function(t){LIBTAB=t;libDraw()};
-window.libOpen=function(id){
-  var it=(lget().items||[]).filter(function(x){return String(x.id)===String(id)})[0];if(!it)return;
-  var m=document.getElementById('main'),hd=document.getElementById('hd');
-  if(hd)hd.innerHTML='<button class="ib" style="font-size:26px;font-weight:900" onclick="libDraw()">←</button><div class="t" style="font-size:15px">'+esc(it.title||'')+'</div><span class="ib"></span>';
-  var body='';
-  if(it.type==='sermon'&&it.url){
-    var isVid=/\.(mp4|webm|m4v)(\?|$)/i.test(it.url);
-    body+=isVid
-      ?'<video controls playsinline src="'+esc(it.url)+'" style="width:100%;border-radius:14px;background:#000"></video>'
-      :'<audio controls src="'+esc(it.url)+'" style="width:100%"></audio>';
-    body+='<button onclick="libDl(\''+esc(it.id)+'\')" style="width:100%;padding:15px;font:bold 17px inherit;background:#f2c230;border:0;border-radius:14px;margin-top:12px">⬇️ نزّل الحلقة للاستماع أوف لاين</button>';
-  }
-  var secs=(it.sections||[]).filter(function(x){return x&&x.lines&&x.lines.length});
-  if(secs.length){
-    body+='<button onclick="libPlay(\''+esc(it.id)+'\',0)" style="width:100%;padding:16px;font:bold 18px inherit;background:#2b2410;color:#f2c230;border:0;border-radius:14px;margin:8px 0 12px">▶ عرض شطر شطر</button>';
-    if(secs.length>1){
-      body+='<div style="display:flex;gap:6px;overflow-x:auto;padding:2px 2px 10px">'+secs.map(function(sc,i){
-        return '<button onclick="libJump(\'s'+i+'\')" style="flex:0 0 auto;padding:10px 13px;border-radius:16px;border:1.5px solid #d9c98a;background:#fffdf0;font:bold 14px inherit;color:#222">'+esc(sc.t||('قسم '+num(i+1)))+'</button>';
-      }).join('')+'</div>';
-    }
-    body+=secs.map(function(sc,i){
-      return '<div id="s'+i+'" style="margin:14px 0 6px">'+
-        (sc.t?'<div style="font:900 20px inherit;color:#8a6d00;border-bottom:2px solid #f2c230;padding-bottom:6px;margin-bottom:8px">'+esc(sc.t)+'</div>':'')+
-        sc.lines.map(function(l){return '<div style="font-size:19px;line-height:1.9;padding:2px 0">'+esc(l)+'</div>'}).join('')+
-      '</div>';
-    }).join('');
-  }else if(it.lines&&it.lines.length){
-    body+='<button onclick="libPlay(\''+esc(it.id)+'\',0)" style="width:100%;padding:16px;font:bold 18px inherit;background:#2b2410;color:#f2c230;border:0;border-radius:14px;margin:8px 0 12px">▶ عرض شطر شطر</button>';
-    body+=it.lines.map(function(l){return '<div style="font-size:19px;line-height:1.9;padding:2px 0">'+esc(l)+'</div>'}).join('');
-  }
-  if(it.text)body+='<div style="white-space:pre-wrap;font-size:19px;line-height:1.9;padding:8px 2px">'+esc(it.text)+'</div>';
-  if(!body)body='<div class="sub" style="text-align:center;padding:20px">مفيش محتوى في العنصر ده</div>';
-  m.innerHTML=body;m.scrollTop=0;
-};
-window.libJump=function(id){try{var e=document.getElementById(id);if(e)e.scrollIntoView({behavior:'smooth',block:'start'})}catch(x){}};
 window.libPlay=function(id,from){
   var it=(lget().items||[]).filter(function(x){return String(x.id)===String(id)})[0];if(!it)return;
   var lines=[];

@@ -491,7 +491,8 @@ function __fixUI(){
     var lib=!!window.__lib,read=!!window.__read;
     var t='home';try{t=(typeof tab==='undefined')?'home':tab}catch(e){}
     var home=(!lib&&!read&&t==='home');
-    var u=document.getElementById('updbtn');if(u)u.style.display=lib?'':'none';
+    var u=document.getElementById('updbtn');
+    if(u){if(lib){var mm=document.getElementById('main');if(mm&&u.parentNode!==mm){mm.appendChild(u)}u.style.display=''}else{u.style.display='none'}}
     var ins=document.getElementById('instbtn');
     if(ins){if(home&&!INSTALLED){ins.style.display=''}else{ins.remove()}}
     if(home&&!INSTALLED&&!document.getElementById('instbtn')){try{instBtn(true)}catch(e){}}

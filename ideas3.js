@@ -147,7 +147,7 @@ var LOGO='church-logo.svg';
 var CHURCH='كنيسة السيدة العذراء مريم، دير أبو حنس';
 var MEET='اجتماع القوى الأنبا موسى الأسود - شباب';
 var hy3New=function(id,from){
-  var it=(lget().items||[]).filter(function(x){return String(x.id)===String(id)})[0];if(!it)return;
+  var it=(id&&typeof id==='object')?id:(lget().items||[]).filter(function(x){return String(x.id)===String(id)})[0];if(!it)return;
   var raw=[];
   var secs=(it.sections||[]).filter(function(x){return x&&x.lines&&x.lines.length});
   if(secs.length){secs.forEach(function(sc){(sc.lines||[]).forEach(function(l,i){raw.push({t:l,c:(sc.coptic&&sc.coptic[i])||''})})})}
@@ -486,11 +486,13 @@ function hy3qbtn(){
     nb.textContent='📖 عرض مقاطع (ربع ربع)';
     nb.setAttribute('style','width:100%;padding:14px;font:bold 17px inherit;background:#2b2410;color:#f2c230;border:0;border-radius:14px;margin:8px 0 12px');
     nb.onclick=function(){
-      var t=(document.querySelector('#hd .t')||{}).textContent||'';
-      var all=(lget().items||[]);
-      var it=all.filter(function(x){return String(x.title||'').trim()===String(t).trim()})[0];
+      var ttl='';
+      try{var d=nb.closest('details');if(d){var sm=d.querySelector('summary');if(sm)ttl=(sm.textContent||'').trim()}}catch(e){}
+      if(!ttl){try{ttl=(document.querySelector('#hd .t')||{}).textContent||''}catch(e){}}
+      var it=(lget().items||[]).filter(function(x){return String(x.title||'').trim()===ttl})[0];
+      if(!it)it=(window.HYMNS||[]).filter(function(h){return String(h.title||'').trim()===ttl})[0];
       if(!it){try{toast3('مش لاقي كلمات الترنيمة دي')}catch(e){};return}
-      libPlay(it.id,0);
+      libPlay(it,0);
     };
     bs[0].parentNode.insertBefore(nb,bs[0].nextSibling);
   }catch(e){}

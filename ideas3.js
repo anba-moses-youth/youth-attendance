@@ -105,6 +105,7 @@ function libDraw(){
     '<div class="sub" style="text-align:center;margin-bottom:10px">إصدار المحتوى: '+num(d.v||0)+'</div>'+rows;
   m.scrollTop=0;
 }
+window.libDraw=libDraw;
 window.libTab=function(t){LIBTAB=t;libDraw()};
 window.libOpen=function(id){
   var it=(lget().items||[]).filter(function(x){return String(x.id)===String(id)})[0];if(!it)return;

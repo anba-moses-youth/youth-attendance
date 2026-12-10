@@ -85,6 +85,13 @@ function set(v){try{localStorage.setItem(CK,JSON.stringify(v))}catch(e){}}
 var w=document.querySelector('.w'); if(w)w.style.display='none';
 var box=document.createElement('div'); box.className='w'; box.style.padding='14px';
 document.body.appendChild(box);
+/* كشف المخدومين: بصمات الأسماء بس، مفيش أي أسماء أو أرقام في الملف */
+var ROSTER=null;
+function normName(s){return String(s==null?'':s).replace(/[\u0640\u064B-\u0652\u0670]/g,'').replace(/[\u0623\u0625\u0622\u0671]/g,'\u0627').replace(/\u0649/g,'\u064A').replace(/\u0629/g,'\u0647').replace(/\u0624/g,'\u0648').replace(/\u0626/g,'\u064A').replace(/[\u0660-\u0669]/g,function(d){return String('\u0660\u0661\u0662\u0663\u0664\u0665\u0666\u0667\u0668\u0669'.indexOf(d))}).replace(/\s+/g,' ').trim()}
+function nameHash(n){try{return crypto.subtle.digest('SHA-256',new TextEncoder().encode(normName(n))).then(function(b){var u=new Uint8Array(b),s='';for(var i=0;i<8;i++)s+=('0'+u[i].toString(16)).slice(-2);return s})}catch(e){return Promise.resolve('')}}
+fetch('roster-hash.json',{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(j&&j.h&&j.h.length)ROSTER={v:j.v||1,n:j.n||j.h.length,set:{},h:j.h};if(ROSTER)for(var i=0;i<ROSTER.h.length;i++)ROSTER.set[ROSTER.h[i]]=1}).catch(function(){});
+function isTestName(n){return /(تجرب|اختبار)/.test(String(n||''))}
+function inRoster(h){return !!(ROSTER&&ROSTER.set[h])}
 function card(html){box.innerHTML='<div class="card" style="text-align:center">'+html+'</div>'}
 card('<div class="sub">جاري التحقق من الكود…</div>');
 var key=isoWeek(new Date());
@@ -107,20 +114,45 @@ crypto.subtle.digest('SHA-256',new TextEncoder().encode(SECRET+key)).then(functi
     document.getElementById('newbtn').style.display='none';
     document.getElementById('nm').focus();
   };
+  var errBox=document.createElement('div');errBox.id='errbox';errBox.style.cssText='display:none;margin-top:10px;padding:12px;border-radius:12px;background:#fdecec;border:1.5px solid #e0b4b4;color:#a11;font-size:17px;line-height:1.6';
+  document.getElementById('go').parentNode.insertBefore(errBox,document.getElementById('go').nextSibling);
+  function err(t){errBox.innerHTML=t;errBox.style.display='block'}
   document.getElementById('go').onclick=function(){
+    var btn=this;
     var n=(document.getElementById('nm').value||'').trim();
     var phbox=document.getElementById('phbox');
-    var isNew = phbox && phbox.style.display!=='none';
+    var wantsNew = phbox && phbox.style.display!=='none';
     var ph=(document.getElementById('ph')||{}).value||'';
     ph=String(ph).replace(/[^0-9+]/g,'');
-    if(n.length<3){alert('اكتب اسمك الأول');return}
-    if(isNew && ph.replace(/[^0-9]/g,'').length<10){alert('اكتب رقم تليفونك صح');return}
-    var v={week:key,name:n,at:new Date().toISOString(),stay:'',isNew:!!isNew,phone:isNew?ph:''};
-    set(v);
-    try{ if(window.ATTSYNC&&ATTSYNC.push)ATTSYNC.push({week:key,name:n,phone:v.phone,isNew:!!isNew,at:v.at}) }catch(e){}
-    done(v);
+    if(n.length<3){err('اكتب اسمك الأول');return}
+    if(wantsNew && ph.replace(/[^0-9]/g,'').length<10){err('اكتب رقم تليفونك صح');return}
+    errBox.style.display='none';
+    btn.disabled=true;btn.textContent='بيتسجل…';
+    nameHash(n).then(function(h){
+      var test=isTestName(n);
+      var known=test||inRoster(h);
+      if(!known&&!wantsNew){
+        btn.disabled=false;btn.textContent='سجّل حضوري';
+        err('الاسم ده مش في كشف المخدومين.<br>راجع الاسم زي ما هو مكتوب في الكشف (الاسم الأول واسم العيلة).<br>لو أنت جديد فعلاً دوس تحت: «اسمي مش في القايمة (جديد)».');
+        return;
+      }
+      var isNew=wantsNew&&!known;
+      var v={week:key,name:n,h:h,at:new Date().toISOString(),stay:'',isNew:!!isNew,phone:isNew?ph:''};
+      var p=null;
+      try{ if(window.ATTSYNC&&ATTSYNC.push)p=ATTSYNC.push({week:key,name:n,h:h,phone:v.phone,isNew:!!isNew,at:v.at}) }catch(e){}
+      function finish(st){
+        btn.disabled=false;btn.textContent='سجّل حضوري';
+        if(st==='dup'){ dup(n); return }
+        set(v); done(v);
+      }
+      if(p&&p.then)p.then(finish).catch(function(){finish('ok')});
+      else finish('ok');
+    });
   };
 }).catch(function(){ card('<div class="sub">مش قادر أتحقق من الكود. جرّب تحدّث الصفحة.</div>') });
+function dup(name){
+  box.innerHTML='<div class="card" style="text-align:center;background:#fff8e1;border:2px solid #e6c34a"><div class="big" style="font-size:26px;color:#8a6100">مسجل خلاص ✓</div><div class="sub" style="margin-top:8px;font-size:18px">الاسم ده متسجل في اجتماع النهارده بالفعل.<br>مش محتاج تسجّل تاني.</div></div>';
+}
 function done(c){
   box.innerHTML='<div class="card" style="text-align:center;background:#eefaf0;border:2px solid #9ad3a8"><div class="big" style="font-size:26px;color:#1d6b34">✓ حضورك متسجل خلاص</div><div class="sub" style="margin-top:8px">'+c.name+(c.isNew?' · <b>جديد</b>':'')+'</div>'+(c.isNew?'<div class="sub" style="margin-top:6px">هيظهر للخادم إنك جديد ويضيفك للقايمة</div>':'')+'</div>'+
    '<div class="card" style="text-align:center"><div class="name" style="font-size:20px">هكمّل الاجتماع ولا همشي؟</div>'+
@@ -137,6 +169,6 @@ function done(c){
  window.ATTSYNC={ get ready(){return !!(window.ATTFX&&ATTFX.ready)}, cfg:null, push:function(rec){ try{ if(window.ATTFX) return ATTFX.push(rec) }catch(e){} try{var q=JSON.parse(localStorage.getItem('att.queue.v1'))||[]; q.push(rec); localStorage.setItem('att.queue.v1',JSON.stringify(q.slice(-200)))}catch(e){} return false } };
 })();
 </script>
-<script src="attfx.js?v=4"></script>
+<script src="attfx.js?v=5"></script>
 </body>
 </html>

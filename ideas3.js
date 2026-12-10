@@ -356,12 +356,24 @@ function offchip(txt,bg){
     d.onclick=function(){window.hy3Update()};
   }catch(e){}
 }
+function scopePrefix(){
+  try{
+    var sw=navigator.serviceWorker&&navigator.serviceWorker.controller;
+    var u=new URL(sw?sw.scriptURL:location.href);
+    return u.pathname.replace(/[^\/]*$/,'');
+  }catch(e){return location.pathname.replace(/[^\/]*$/,'')}
+}
 function offExpected(){
+  var pre=scopePrefix();
   var list=['index.html','content.json','manifest.webmanifest','icon-192.png','icon-512.png','ideas3.js'];
+  function add(path){
+    var p=String(path||'');
+    if(pre&&p.indexOf(pre)===0)p=p.slice(pre.length);
+    p=p.replace(/^\//,'').split('?')[0];
+    if(p&&list.indexOf(p)<0)list.push(p);
+  }
   try{[].forEach.call(document.scripts,function(sc){
-    try{var u=new URL(sc.src,location.href);
-      if(u.origin===location.origin){var p=u.pathname.replace(/^\//,'');if(p&&list.indexOf(p)<0)list.push(p)}
-    }catch(e){}
+    try{var u=new URL(sc.src,location.href);if(u.origin===location.origin)add(u.pathname)}catch(e){}
   })}catch(e){}
   return list;
 }

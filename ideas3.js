@@ -144,12 +144,19 @@ window.libOpen=function(id){
 };
 window.libJump=function(id){try{var e=document.getElementById(id);if(e)e.scrollIntoView({behavior:'smooth',block:'start'})}catch(x){}};
 var LOGO='church-logo.svg';
-var CHURCH='كنيسة السيدة العذراء مريم، دير أبو حنس';
+var CHURCH='كنيسة السيدة العذراء مريم، دير ابو حنس';
 var MEET='اجتماع القوى الأنبا موسى الأسود - شباب';
 var hy3New=function(id,from){
   var it=(id&&typeof id==='object')?id:(lget().items||[]).filter(function(x){return String(x.id)===String(id)})[0];if(!it)return;
-  var raw=[];
+  var raw=[],refrain='';
   var secs=(it.sections||[]).filter(function(x){return x&&x.lines&&x.lines.length});
+  if(secs.length>1){
+    var s0=secs[0],t0=String(s0.t||''),n0=(s0.lines||[]).filter(function(x){return String(x||'').trim()}).length;
+    if(/\u0645\u0631\u062f/.test(t0)||n0<=2){
+      refrain=(s0.lines||[]).filter(function(x){return String(x||'').trim()}).join(' \u2022 ');
+      secs=secs.slice(1);
+    }
+  }
   if(secs.length){secs.forEach(function(sc){(sc.lines||[]).forEach(function(l,i){raw.push({t:l,c:(sc.coptic&&sc.coptic[i])||''})})})}
   else if((it.lines||[]).length){(it.lines||[]).forEach(function(l,i){raw.push({t:l,c:(it.coptic&&it.coptic[i])||''})})}
   else if(it.text){String(it.text).split(/\r?\n/).forEach(function(l){raw.push({t:l,c:''})})}
@@ -163,7 +170,7 @@ var hy3New=function(id,from){
     cur.push({t:o.t,c:o.c});
   });
   if(cur.length)st.push(cur);
-  if(!hasMark){st=[];for(var q=0;q<raw.length;q+=4)st.push(raw.slice(q,q+4))}
+  if(!hasMark){st=[];for(var q=0;q<raw.length;q+=2)st.push(raw.slice(q,q+2))}
   else{
     var flat=[];st.forEach(function(s2){
       var labs=s2.filter(function(x){return x.lab}),body=s2.filter(function(x){return !x.lab});
@@ -183,6 +190,7 @@ var hy3New=function(id,from){
    '<div id="hy3b" style="position:absolute;top:16%;bottom:22%;left:4%;right:4%;display:flex;align-items:center;justify-content:center;overflow:hidden">'+
      '<div id="hy3t" style="width:100%;font-weight:bold;text-align:center;color:#f2d47f;text-shadow:0 0 10px rgba(201,162,39,.3)"></div>'+
    '</div>'+
+   '<div id="hy3ref" style="position:absolute;bottom:13%;left:16%;right:16%;text-align:center;color:#e8c46a;font-weight:bold;font-size:2.1vh;border-top:1px solid rgba(201,162,39,.55);padding-top:.7vh;display:none"></div>'+
    '<span id="hy3i" style="position:absolute;bottom:14.2%;right:3%;color:#e8c46a;font-weight:bold;font-size:1.9vh;direction:rtl;opacity:.95;z-index:3"></span>'+
    '<div style="position:absolute;bottom:10.5%;left:0;right:0;display:flex;align-items:center;justify-content:center;gap:2%;padding:0 2.5%">'+
      '<button id="hy3m" style="font:bold 1.7vh inherit;padding:1.1vh 2.2vh;border:0;border-radius:1vh;background:#a51d1d;color:#fff">القائمة</button>'+
@@ -210,6 +218,7 @@ var hy3New=function(id,from){
       }
     });
     if(t)t.innerHTML=h;
+    try{var rf=document.getElementById('hy3ref');if(rf){if(refrain){rf.textContent=refrain;rf.style.display='block'}else{rf.textContent='';rf.style.display='none'}}}catch(e){}
     if(n)n.textContent=ar(pi+1)+' / '+ar(st.length);
     fit();
   }
@@ -521,5 +530,17 @@ function hy3qbtn(){
 }
 setInterval(hy3qbtn,1200);
 
+
+/* ===== توحيد «ابو حنس» من غير همزة في كل شاشات التطبيق ===== */
+function hy3Hamza(){
+  try{
+    var w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT,null,false),n;
+    while((n=w.nextNode())){
+      var t=n.nodeValue;
+      if(t&&t.indexOf('\u0623\u0628\u0648 \u062d\u0646\u0633')>=0)n.nodeValue=t.split('\u0623\u0628\u0648 \u062d\u0646\u0633').join('\u0627\u0628\u0648 \u062d\u0646\u0633');
+    }
+  }catch(e){}
+}
+setInterval(hy3Hamza,700);
 
 })();

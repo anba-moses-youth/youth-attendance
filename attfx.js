@@ -4,6 +4,7 @@
 'use strict';
 if(window.__attfx)return;window.__attfx=1;
 
+window.ATT_FB_CFG={apiKey:"AIzaSyCDQM6oBqcXeXgpp8UcmzoKo-vdemdkTh0",authDomain:"anba-moses.firebaseapp.com",projectId:"anba-moses",storageBucket:"anba-moses.firebasestorage.app",messagingSenderId:"676911792547",appId:"1:676911792547:web:4459463a0ac21e32619a16"};
 var CFGK='att.fb.v1';
 var QK='att.queue.v1';
 var COL='attendance';

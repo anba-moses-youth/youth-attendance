@@ -163,7 +163,7 @@ var hy3New=function(id,from){
    '<img src="'+LOGO+'" alt="" style="position:absolute;top:2%;left:2%;width:12%;height:auto;z-index:3">'+
    '<button id="hy3x" style="position:absolute;top:2%;right:2.5%;z-index:6;background:#a51d1d;color:#fff;border:0;border-radius:8px;padding:6px 10px;font:bold 1.6vh inherit">\u2715 خروج</button>'+
    '<div style="position:absolute;top:4.6%;left:12%;right:16%;text-align:center;color:#e8c46a;font-weight:bold;font-size:2.3vh;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;z-index:3" id="hy3title"></div>'+
-   '<div id="hy3b" style="position:absolute;top:12%;bottom:12.5%;left:3%;right:3%;display:flex;align-items:center;justify-content:center;overflow:hidden">'+
+   '<div id="hy3b" style="position:absolute;top:16%;bottom:22%;left:4%;right:4%;display:flex;align-items:center;justify-content:center;overflow:hidden">'+
      '<div id="hy3t" style="width:100%;font-weight:bold;text-align:center;color:#f2d47f;text-shadow:0 0 10px rgba(201,162,39,.3)"></div>'+
    '</div>'+
    '<span id="hy3i" style="position:absolute;bottom:14.2%;right:3%;color:#e8c46a;font-weight:bold;font-size:1.9vh;direction:rtl;opacity:.95;z-index:3"></span>'+
@@ -197,7 +197,7 @@ var hy3New=function(id,from){
     var b=document.getElementById('hy3b'),t=document.getElementById('hy3t');if(!b||!t)return;
     var W=Math.max(80,b.clientWidth-4),H=Math.max(60,b.clientHeight-4);
     t.style.width=W+'px';var best=12;
-    for(var s2=Math.min(78,Math.round(W/4));s2>=12;s2-=2){t.style.fontSize=s2+'px';if(t.scrollHeight<=H&&t.scrollWidth<=W){best=s2;break}}
+    for(var s2=Math.min(72,Math.round(W/4));s2>=10;s2--){t.style.fontSize=s2+'px';if(t.scrollHeight<=H&&t.scrollWidth<=W){best=s2;break}}
     t.style.fontSize=best+'px';
   }
   function go(d){var n=pi+d;if(n<0||n>=pages.length)return;pi=n;draw();try{history.replaceState({__s:'__play',__a:{id:id,page:pi}},'','')}catch(e){}}

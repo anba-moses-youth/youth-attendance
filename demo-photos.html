@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f2c230">
+<title>تجربة: صورة المخدوم + فلتر الشهور</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:#f7efd9;color:#2b2410;font-family:-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;font-size:20px;padding:14px 12px 40px}
+h1{font-size:26px;margin:6px 0 4px;text-align:center}
+.note{background:#fff;border:2px solid #f2c230;border-radius:16px;padding:12px 14px;font-size:17px;line-height:1.6;margin:10px 0 16px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 12px;-webkit-overflow-scrolling:touch}
+.chip{flex:0 0 auto;background:#fff;border:2px solid #e3d6ac;border-radius:999px;padding:12px 18px;font-size:19px;font-weight:800;color:#5b4a12;white-space:nowrap}
+.chip.on{background:#f2c230;border-color:#d9a800;color:#2b2410}
+.card{background:#fff;border-radius:18px;padding:14px;margin:0 0 12px;box-shadow:0 2px 8px rgba(0,0,0,.07);display:flex;align-items:center;gap:12px}
+.av{width:72px;height:72px;border-radius:50%;background:#f2c230;border:3px solid #e0b21a;flex:0 0 auto;display:flex;align-items:center;justify-content:center;font-size:30px;font-weight:900;color:#6b5200;overflow:hidden}
+.av img{width:100%;height:100%;object-fit:cover;display:block}
+.grow{flex:1;min-width:0}
+.name{font-size:23px;font-weight:900}
+.sub{font-size:17px;color:#7a6a35;margin-top:4px}
+.btn{display:block;width:100%;margin-top:10px;background:#f2c230;border:0;border-radius:14px;padding:16px;font-size:20px;font-weight:900;color:#2b2410;font-family:inherit}
+.btn.sec{background:#fff3c4;border:2px solid #e3d6ac}
+.btn.red{background:#fde8e6;border:2px solid #f3b7b1;color:#a12016}
+.empty{text-align:center;padding:30px 10px;color:#7a6a35;font-size:19px}
+input[type=file]{display:none}
+.stat{text-align:center;font-size:16px;color:#7a6a35;margin:6px 0 14px}
+</style>
+</head>
+<body>
+<h1>تجربة الصور والفلتر</h1>
+<div class="note">
+دي صفحة تجربة بس — الأسماء وهمية. اضغط «اختار صورة» وهات صورة من الكاميرا أو المعرض، وهتشوفها جنب الاسم وتفضل موجودة بعد ما تقفل الصفحة وتفتحها تاني.
+</div>
+<div class="chips" id="chips"></div>
+<div class="stat" id="stat"></div>
+<div id="list"></div>
+<div class="stat" style="margin-top:18px">
+<button class="btn red" id="wipe">امسح كل الصور التجريبية</button>
+</div>
+
+<script>
+var MEMBERS=[
+  {id:'d1',name:'مينا عماد',grade:'ثالث ثانوي',m:3,d:14},
+  {id:'d2',name:'مارك فؤاد',grade:'ثاني ثانوي',m:9,d:2},
+  {id:'d3',name:'كيرلس سمير',grade:'أول ثانوي',m:9,d:21},
+  {id:'d4',name:'بيتر ناجي',grade:'ثالث إعدادي',m:12,d:5}
+];
+var MONTHS=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+var AR=['٠','١','٢','٣','٤','٥','٦','٧','٨','٩'];
+function ar(n){return String(n).replace(/[0-9]/g,function(x){return AR[+x]})}
+var SEL=0, PHOTO={};
+
+function idb(){
+  return new Promise(function(res,rej){
+    var r=indexedDB.open('demo-photos',1);
+    r.onupgradeneeded=function(){var db=r.result;if(!db.objectStoreNames.contains('photos'))db.createObjectStore('photos')};
+    r.onsuccess=function(){res(r.result)};
+    r.onerror=function(){rej(r.error)};
+  });
+}
+function idbGetAll(){
+  return idb().then(function(db){
+    return new Promise(function(res){
+      try{
+        var tx=db.transaction('photos','readonly'),st=tx.objectStore('photos'),out={};
+        st.openCursor().onsuccess=function(e){
+          var c=e.target.result;
+          if(c){out[c.key]=c.value;c.continue()}else res(out);
+        };
+        tx.onerror=function(){res(out)};
+      }catch(e){res({})}
+    });
+  }).catch(function(){return{}});
+}
+function idbPut(k,v){
+  return idb().then(function(db){
+    return new Promise(function(res){
+      try{var tx=db.transaction('photos','readwrite');tx.objectStore('photos').put(v,k);tx.oncomplete=function(){res(true)};tx.onerror=function(){res(false)}}catch(e){res(false)}
+    });
+  }).catch(function(){return false});
+}
+function idbDel(k){
+  return idb().then(function(db){
+    return new Promise(function(res){
+      try{var tx=db.transaction('photos','readwrite');tx.objectStore('photos').delete(k);tx.oncomplete=function(){res(true)};tx.onerror=function(){res(false)}}catch(e){res(false)}
+    });
+  }).catch(function(){return false});
+}
+
+/* تصغير الصورة: أقصى ضلع 250px وJPEG جودة 0.72 */
+function shrink(file){
+  return new Promise(function(res,rej){
+    var u=URL.createObjectURL(file),img=new Image();
+    img.onload=function(){
+      try{
+        var w=img.naturalWidth||img.width,h=img.naturalHeight||img.height;
+        var sc=Math.min(1,250/Math.max(w,h));
+        var cw=Math.max(1,Math.round(w*sc)),ch=Math.max(1,Math.round(h*sc));
+        var c=document.createElement('canvas');c.width=cw;c.height=ch;
+        var g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,cw,ch);g.drawImage(img,0,0,cw,ch);
+        URL.revokeObjectURL(u);
+        res(c.toDataURL('image/jpeg',0.72));
+      }catch(e){rej(e)}
+    };
+    img.onerror=function(){URL.revokeObjectURL(u);rej(new Error('bad image'))};
+    img.src=u;
+  });
+}
+
+function render(){
+  var chips=document.getElementById('chips');
+  var h='<div class="chip'+(SEL===0?' on':'')+'" data-m="0">الكل ('+ar(MEMBERS.length)+')</div>';
+  for(var i=1;i<=12;i++){
+    var n=MEMBERS.filter(function(m){return m.m===i}).length;
+    h+='<div class="chip'+(SEL===i?' on':'')+'" data-m="'+i+'">'+MONTHS[i-1]+' ('+ar(n)+')</div>';
+  }
+  chips.innerHTML=h;
+  [].forEach.call(chips.querySelectorAll('.chip'),function(c){
+    c.onclick=function(){SEL=+c.getAttribute('data-m');render()};
+  });
+
+  var rows=MEMBERS.filter(function(m){return SEL===0||m.m===SEL});
+  rows.sort(function(a,b){return SEL===0?(a.m-b.m)||(a.d-b.d):(a.d-b.d)});
+
+  var list=document.getElementById('list');
+  if(!rows.length){list.innerHTML='<div class="empty">مفيش مخدومين في الشهر ده</div>';document.getElementById('stat').textContent='';return}
+  var out='';
+  rows.forEach(function(m){
+    var p=PHOTO[m.id];
+    out+='<div class="card">'+
+      '<div class="av">'+(p?'<img src="'+p+'" alt="">':'<span>'+m.name.charAt(0)+'</span>')+'</div>'+
+      '<div class="grow">'+
+        '<div class="name">'+m.name+'</div>'+
+        '<div class="sub">'+m.grade+' · عيد ميلاده '+ar(m.d)+' '+MONTHS[m.m-1]+'</div>'+
+        '<button class="btn" data-pick="'+m.id+'">'+(p?'غيّر الصورة':'اختار صورة')+'</button>'+
+      '</div></div>';
+  });
+  list.innerHTML=out;
+  var n=Object.keys(PHOTO).length;
+  document.getElementById('stat').textContent='صور محفوظة على الجهاز: '+ar(n)+' من '+ar(MEMBERS.length);
+  [].forEach.call(list.querySelectorAll('[data-pick]'),function(b){
+    b.onclick=function(){pick(b.getAttribute('data-pick'))};
+  });
+}
+
+var pending=null;
+function pick(id){
+  pending=id;
+  var inp=document.getElementById('file');
+  inp.value='';
+  inp.click();
+}
+
+document.getElementById('file').addEventListener('change',function(){
+  var f=this.files&&this.files[0];
+  if(!f||!pending)return;
+  var who=pending;pending=null;
+  shrink(f).then(function(dataUrl){
+    return idbPut(who,dataUrl).then(function(ok){
+      if(ok){PHOTO[who]=dataUrl;render()}
+      else alert('مش قادر أحفظ الصورة على الجهاز');
+    });
+  }).catch(function(){alert('الصورة مش واضحة، جرب تاني')});
+});
+
+document.getElementById('wipe').onclick=function(){
+  if(!confirm('تمسح كل الصور التجريبية من الجهاز؟'))return;
+  var ids=Object.keys(PHOTO);
+  Promise.all(ids.map(idbDel)).then(function(){PHOTO={};render()});
+};
+
+idbGetAll().then(function(all){PHOTO=all||{};render()});
+</script>
+<input type="file" id="file" accept="image/*">
+</body>
+</html>

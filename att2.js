@@ -137,7 +137,7 @@ function screen(key,date,topic){
     var url=location.origin+location.pathname+'member.html?w='+tk;
     var qr='';
     try{if(window.qrcode){var q=qrcode(0,'M');q.addData(url);q.make();qr=q.createSvgTag(6,4)}}catch(e){}
-    m.innerHTML='<div style="display:flex;justify-content:flex-end;margin-bottom:8px"><img src="'+LOGO+'" alt="" style="width:72px;height:72px;object-fit:contain"></div>'+
+    m.innerHTML='<div style="display:flex;justify-content:flex-start;padding:6px 4px 10px"><img src="'+LOGO+'" alt="" style="width:104px;height:104px;object-fit:contain;border-radius:50%"></div>'+
       '<div class="card" style="text-align:center;background:#f2c230">'+
       '<div class="name" style="font-size:24px">'+(topic?esc(topic):'حضور الأسبوع')+'</div>'+
       '<div class="sub" style="font-size:19px;direction:ltr">'+esc(dm(date))+'</div></div>'+

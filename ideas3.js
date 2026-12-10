@@ -101,7 +101,8 @@ function libDraw(){
       '<div class="sub">'+esc(i.sub||'')+'</div></div>';
   }).join(''):'<div class="card"><div class="sub" style="text-align:center;padding:18px;line-height:1.8">المكتبة لسه فاضية.<br>المحتوى بيتحمّل من ملف content.json — اضغط «تحديث المحتوى» بعد ما الملف ينزل.</div></div>';
   m.innerHTML='<div style="display:flex;gap:8px;overflow-x:auto;padding:4px 2px 12px">'+bar+'</div>'+
-    '<button onclick="libUpdate()" style="width:100%;padding:15px;font:bold 18px inherit;background:#2b2410;color:#f2c230;border:0;border-radius:14px;margin-bottom:12px">🔄 تحديث المحتوى</button>'+
+    '<button onclick="libUpdate()" style="width:100%;padding:15px;font:bold 18px inherit;background:#2b2410;color:#f2c230;border:0;border-radius:14px;margin-bottom:8px">🔄 تحديث المحتوى</button>'+
+    '<button onclick="hy3Update()" style="width:100%;padding:12px;font:bold 15px inherit;background:#fffdf0;color:#2b2410;border:1.5px solid #d9c98a;border-radius:14px;margin-bottom:12px">⬆️ تحديث نسخة التطبيق</button>'+
     '<div class="sub" style="text-align:center;margin-bottom:10px">إصدار المحتوى: '+num(d.v||0)+'</div>'+rows;
   m.scrollTop=0;
 }
@@ -341,4 +342,99 @@ function hy3fix(){
 setTimeout(hy3fix,1400);setTimeout(hy3fix,3200);setInterval(hy3fix,2500);
 
 window.libPlay=hy3New;
+
+/* ===== حالة الأوف لاين + تحديث النسخة ===== */
+function offchip(txt,bg){
+  try{
+    var d=document.getElementById('offchip');
+    if(!d){
+      d=document.createElement('div');d.id='offchip';
+      d.setAttribute('style','position:fixed;bottom:76px;left:12px;z-index:99997;background:#2b2410;color:#f2c230;font:bold 12px Arial,sans-serif;padding:7px 11px;border-radius:16px;box-shadow:0 2px 8px rgba(0,0,0,.25);direction:rtl;cursor:pointer');
+      document.body.appendChild(d);
+    }
+    d.textContent=txt;if(bg)d.style.background=bg;
+    d.onclick=function(){window.hy3Update()};
+  }catch(e){}
+}
+function offExpected(){
+  var list=['index.html','content.json','manifest.webmanifest','icon-192.png','icon-512.png','ideas3.js'];
+  try{[].forEach.call(document.scripts,function(sc){
+    try{var u=new URL(sc.src,location.href);
+      if(u.origin===location.origin){var p=u.pathname.replace(/^\//,'');if(p&&list.indexOf(p)<0)list.push(p)}
+    }catch(e){}
+  })}catch(e){}
+  return list;
+}
+function offCheck(){
+  var ex=offExpected();
+  if(!('caches' in window))return Promise.resolve({ok:false,missing:ex,total:ex.length});
+  return caches.keys().then(function(ks){
+    var k=ks.filter(function(x){return x.indexOf('youth-att')===0})[0];
+    if(!k)return {ok:false,missing:ex,total:ex.length};
+    return caches.open(k).then(function(c){
+      return Promise.all(ex.map(function(u){return c.match(u).then(function(m){return m?null:u}).catch(function(){return u})}));
+    }).then(function(r){var miss=r.filter(Boolean);return {ok:!miss.length,missing:miss,total:ex.length}});
+  }).catch(function(){return {ok:false,missing:ex,total:ex.length}});
+}
+function offPoll(n){
+  if(!('serviceWorker' in navigator)){offchip('أوف لاين مش متاح في المتصفح ده');return}
+  offCheck().then(function(r){
+    if(r.ok){offchip('جاهز أوف لاين ✓','#1d6b34');window.__offReady=1}
+    else{
+      window.__offReady=0;
+      offchip('بيحفظ… ('+num(r.total-r.missing.length)+'/'+num(r.total)+') — دوس تحديث');
+      if(n<30)setTimeout(function(){offPoll(n+1)},2500);
+    }
+  });
+}
+setTimeout(function(){offPoll(0)},1800);
+window.offCheck=offCheck;
+window.hy3Update=function(){
+  offchip('بينزّل النسخة الجديدة…');
+  if(!('serviceWorker' in navigator)){location.reload();return}
+  navigator.serviceWorker.getRegistration().then(function(r){
+    if(!r){location.reload();return}
+    r.update().then(function(){
+      var w=r.waiting||r.installing;
+      if(w&&w.postMessage)w.postMessage({type:'SKIP_WAITING'});
+      setTimeout(function(){location.reload()},1500);
+    }).catch(function(){location.reload()});
+  }).catch(function(){location.reload()});
+};
+
+/* ===== تثبيت التطبيق (PWA) ===== */
+var IP=null,INSTALLED=false;
+try{INSTALLED=window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches||navigator.standalone===true}catch(e){}
+function instBtn(show){
+  try{
+    var b=document.getElementById('instbtn');
+    if(!show){if(b)b.remove();return}
+    if(INSTALLED){if(b)b.remove();return}
+    if(!b){
+      b=document.createElement('button');b.id='instbtn';b.textContent='⬇️ ثبّت التطبيق';
+      b.setAttribute('style','position:fixed;bottom:76px;right:12px;z-index:99998;background:#14213d;color:#fff;font:bold 13px Arial,sans-serif;padding:10px 14px;border-radius:18px;border:1.5px solid #c9a227;box-shadow:0 2px 10px rgba(0,0,0,.3)');
+      b.onclick=function(){window.hy3Install()};
+      document.body.appendChild(b);
+    }
+  }catch(e){}
+}
+window.addEventListener('beforeinstallprompt',function(e){
+  e.preventDefault();IP=e;instBtn(true);
+});
+window.addEventListener('appinstalled',function(){INSTALLED=true;IP=null;instBtn(false);try{toast3('اتثبت التطبيق على جهازك ✓')}catch(e){}});
+window.hy3Install=function(){
+  if(INSTALLED){try{toast3('التطبيق متثبت بالفعل ✓')}catch(e){}return}
+  if(IP&&IP.prompt){
+    IP.prompt();
+    IP.userChoice.then(function(c){if(c&&c.outcome==='accepted'){INSTALLED=true;instBtn(false);try{toast3('اتثبت التطبيق ✓')}catch(e){}}else{try{toast3('ممكن تثبته بعدين من قايمة المتصفح')}catch(e){}}}).catch(function(){});
+    IP=null;return;
+  }
+  try{toast3('من كروم: دوس ⋮ فوق يمين ← «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية»')}catch(e){}
+};
+setTimeout(function(){
+  try{
+    if(INSTALLED)return;
+    instBtn(true); /* لو المتصفح مش بيبعت beforeinstallprompt، الزرار بيعرض التعليمات */
+  }catch(e){}
+},4000);
 })();

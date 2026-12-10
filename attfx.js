@@ -124,7 +124,7 @@ function push(rec){
   var hp=rec.h?Promise.resolve(String(rec.h)):nameHash(rec.name);
   return hp.then(function(h){
     try{
-      var doc={week:week,name:String(rec.name),phone:rec.phone?String(rec.phone):'',isNew:!!rec.isNew,at:rec.at||new Date().toISOString(),ts:(window.firebase&&firebase.firestore&&firebase.firestore.FieldValue)?firebase.firestore.FieldValue.serverTimestamp():null};
+      var doc={week:week,name:String(rec.name),phone:''   /* الرقم مبيتبعتش للسيرفر خلاص — الحضور مش محتاج رقم */,isNew:!!rec.isNew,at:rec.at||new Date().toISOString(),ts:(window.firebase&&firebase.firestore&&firebase.firestore.FieldValue)?firebase.firestore.FieldValue.serverTimestamp():null};
       var ref=h?S.db.collection(COL).doc(week+'_'+h):S.db.collection(COL).doc();
       return ref.set(doc).then(function(){return 'ok'}).catch(function(e){
         var code=(e&&e.code)||'';

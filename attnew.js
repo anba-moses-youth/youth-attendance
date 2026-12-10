@@ -83,6 +83,7 @@ function fetchRows(){
       var ros=roster(),seen={},out=[];
       snap.forEach(function(d){
         var x=d.data()||{},n=String(x.name||'').trim();if(!n)return;
+        if(/(تجرب|اختبار|test)/i.test(n))return;   /* تسجيلات التجربة مش بتتحسب */
         var k=nm(n);if(seen[k])return;seen[k]=1;
         for(var j=0;j<ros.length;j++){if(nm(ros[j]&&ros[j].name)===k)return}
         out.push({name:n,phone:String(x.phone||'')});

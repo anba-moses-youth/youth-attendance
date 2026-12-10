@@ -69,5 +69,46 @@ function memMus(btn,i){var c=btn.nextElementSibling;if(!c)return;if(c.style.disp
 show(T);
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
-<script>(function(){if(window.__upd)return;window.__upd=1;var b=document.createElement('button');b.id='updbtn';b.textContent='🔄 اضغط للتحديث';b.setAttribute('style','position:fixed;bottom:12px;left:12px;z-index:99999;background:#f4c430;color:#222;border:2px solid #b8860b;border-radius:22px;padding:8px 14px;font:bold 15px sans-serif;box-shadow:0 2px 8px rgba(0,0,0,.3)');b.onclick=async function(){b.textContent='جاري التحديث...';try{var rs=await navigator.serviceWorker.getRegistrations();for(var r of rs)await r.unregister();var ks=await caches.keys();for(var k of ks)await caches.delete(k)}catch(e){}location.reload()};document.body.appendChild(b);if('serviceWorker' in navigator){var had=!!navigator.serviceWorker.controller;navigator.serviceWorker.getRegistration().then(function(r){r&&r.update()}).catch(function(){});navigator.serviceWorker.addEventListener('controllerchange',function(){if(had&&!window.__r){window.__r=1;location.reload()}})}})();</script></body>
+<script>(function(){if(window.__upd)return;window.__upd=1;var b=document.createElement('button');b.id='updbtn';b.textContent='🔄 اضغط للتحديث';b.setAttribute('style','position:fixed;bottom:12px;left:12px;z-index:99999;background:#f4c430;color:#222;border:2px solid #b8860b;border-radius:22px;padding:8px 14px;font:bold 15px sans-serif;box-shadow:0 2px 8px rgba(0,0,0,.3)');b.onclick=async function(){b.textContent='جاري التحديث...';try{var rs=await navigator.serviceWorker.getRegistrations();for(var r of rs)await r.unregister();var ks=await caches.keys();for(var k of ks)await caches.delete(k)}catch(e){}location.reload()};document.body.appendChild(b);if('serviceWorker' in navigator){var had=!!navigator.serviceWorker.controller;navigator.serviceWorker.getRegistration().then(function(r){r&&r.update()}).catch(function(){});navigator.serviceWorker.addEventListener('controllerchange',function(){if(had&&!window.__r){window.__r=1;location.reload()}})}})();</script><script>
+/* حضور الأسبوع من صفحة المخدوم: توكن الأسبوع + نافذة الجمعة ٦ لـ٧ + تسجيل مرة واحدة */
+(function(){
+var q=new URLSearchParams(location.search), W=q.get('w');
+if(!W)return;
+var SECRET='anba-moses-door-2026', WIN_FROM=18, WIN_TO=19;
+function isoWeek(d){var t=new Date(d.getFullYear(),d.getMonth(),d.getDate());var day=(t.getDay()+6)%7;t.setDate(t.getDate()-day+3);var first=new Date(t.getFullYear(),0,4);var fday=(first.getDay()+6)%7;first.setDate(first.getDate()-fday+3);var wk=1+Math.round((t-first)/604800000);return t.getFullYear()+'-W'+('0'+wk).slice(-2)}
+function hex(b){var s='',u=new Uint8Array(b);for(var i=0;i<u.length;i++)s+=('0'+u[i].toString(16)).slice(-2);return s}
+function winOK(d){d=d||new Date();var h=d.getHours()+d.getMinutes()/60;return d.getDay()===5&&h>=WIN_FROM&&h<WIN_TO}
+var CK='mem.checkin.v1';
+function get(){try{return JSON.parse(localStorage.getItem(CK))||null}catch(e){return null}}
+function set(v){try{localStorage.setItem(CK,JSON.stringify(v))}catch(e){}}
+var w=document.querySelector('.w'); if(w)w.style.display='none';
+var box=document.createElement('div'); box.className='w'; box.style.padding='14px';
+document.body.appendChild(box);
+function card(html){box.innerHTML='<div class="card" style="text-align:center">'+html+'</div>'}
+card('<div class="sub">جاري التحقق من الكود…</div>');
+var key=isoWeek(new Date());
+crypto.subtle.digest('SHA-256',new TextEncoder().encode(SECRET+key)).then(function(h){
+  var tk=hex(h).slice(0,8).toUpperCase();
+  if(tk!==String(W).toUpperCase()){ card('<div class="big" style="font-size:24px">⛔ الكود ده قديم</div><div class="sub" style="font-size:18px;margin-top:10px">خد كود الأسبوع من الخادم</div>'); return }
+  if(!winOK()){ card('<div class="big" style="font-size:24px">⛔ الكود مش شغال دلوقتي</div><div class="sub" style="font-size:18px;margin-top:10px">التسجيل من ٦ لـ٧ يوم الجمعة</div>'); return }
+  var c=get();
+  if(c&&c.week===key&&c.name){ done(c); return }
+  card('<div class="big" style="font-size:24px">✍️ سجّل حضورك</div><div class="sub" style="margin:8px 0 12px">اكتب اسمك زي ما هو في كشف الاجتماع</div><input id="nm" placeholder="اسمك" style="width:100%;padding:14px;border-radius:12px;border:1.5px solid #c9a227;font:inherit;font-size:19px;text-align:center"><button id="go" class="sld" style="margin-top:12px">سجّل حضوري</button>');
+  document.getElementById('go').onclick=function(){
+    var n=(document.getElementById('nm').value||'').trim();
+    if(n.length<3){alert('اكتب اسمك الأول');return}
+    var v={week:key,name:n,at:new Date().toISOString(),stay:''}; set(v); done(v);
+  };
+}).catch(function(){ card('<div class="sub">مش قادر أتحقق من الكود. جرّب تحدّث الصفحة.</div>') });
+function done(c){
+  box.innerHTML='<div class="card" style="text-align:center;background:#eefaf0;border:2px solid #9ad3a8"><div class="big" style="font-size:26px;color:#1d6b34">✓ حضورك متسجل خلاص</div><div class="sub" style="margin-top:8px">'+c.name+'</div></div>'+
+   '<div class="card" style="text-align:center"><div class="name" style="font-size:20px">هكمّل الاجتماع ولا همشي؟</div>'+
+   '<div class="g" style="margin-top:12px"><button id="st_yes" class="sld" style="background:#1d6b34;color:#fff">هكمّل</button><button id="st_no" class="sld" style="background:#fff;color:#a11;border:2px solid #e0b4b4">همشي</button></div>'+
+   '<div class="sub" id="st_now" style="margin-top:10px">'+(c.stay==='yes'?'اخترت: هكمّل الاجتماع':c.stay==='no'?'اخترت: همشي':'')+'</div></div>';
+  document.getElementById('st_yes').onclick=function(){c.stay='yes';set(c);document.getElementById('st_now').textContent='اخترت: هكمّل الاجتماع'};
+  document.getElementById('st_no').onclick=function(){c.stay='no';set(c);document.getElementById('st_now').textContent='اخترت: همشي'};
+}
+})();
+</script>
+</body>
 </html>

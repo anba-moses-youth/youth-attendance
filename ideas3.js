@@ -162,6 +162,7 @@ var hy3New=function(id,from){
   else if(it.text){String(it.text).split(/\r?\n/).forEach(function(l){raw.push({t:l,c:''})})}
   raw=raw.filter(function(o){return String(o.t||'').trim()!==''});
   if(!raw.length)return;
+  var per=(function(){var hh=window.innerHeight||800,nn=Math.round(hh/150);if(nn<4)nn=4;if(nn>6)nn=6;return nn})();
   var MARK=/^[\s\u200f]*(?:[—–\-]\s*)?(قرار|مقطع|الربع|الخورس|اللحن|المرد|الطريقة)/;
   var st=[],cur=[],hasMark=false;
   raw.forEach(function(o){
@@ -170,11 +171,11 @@ var hy3New=function(id,from){
     cur.push({t:o.t,c:o.c});
   });
   if(cur.length)st.push(cur);
-  if(!hasMark){st=[];for(var q=0;q<raw.length;q+=2)st.push(raw.slice(q,q+2))}
+  if(!hasMark){st=[];for(var q=0;q<raw.length;q+=per)st.push(raw.slice(q,q+per))}
   else{
     var flat=[];st.forEach(function(s2){
       var labs=s2.filter(function(x){return x.lab}),body=s2.filter(function(x){return !x.lab});
-      var chunks=[];for(var k=0;k<body.length;k+=8)chunks.push(body.slice(k,k+8));
+      var chunks=[];for(var k=0;k<body.length;k+=per)chunks.push(body.slice(k,k+per));
       if(!chunks.length)chunks.push([]);
       chunks.forEach(function(ch,ci){flat.push((ci===0?labs:[]).concat(ch))});
     });st=flat;

@@ -162,7 +162,7 @@ var hy3New=function(id,from){
   else if(it.text){String(it.text).split(/\r?\n/).forEach(function(l){raw.push({t:l,c:''})})}
   raw=raw.filter(function(o){return String(o.t||'').trim()!==''});
   if(!raw.length)return;
-  var per=(function(){var hh=window.innerHeight||800,nn=Math.round(hh/150);if(nn<4)nn=4;if(nn>6)nn=6;return nn})();
+  var per=5;
   var MARK=/^[\s\u200f]*(?:[—–\-]\s*)?(قرار|مقطع|الربع|الخورس|اللحن|المرد|الطريقة)/;
   var st=[],cur=[],hasMark=false;
   raw.forEach(function(o){

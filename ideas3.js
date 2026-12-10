@@ -165,8 +165,8 @@ var hy3New=function(id,from){
      '<div id="hy3cop" style="color:#e9e2c8;text-align:center;margin:0 0 2vh;display:none;direction:ltr;font-weight:bold"></div>'+
      '<div id="hy3t" style="font-weight:bold;text-align:center;color:#f2d47f;line-height:1.6;white-space:pre-wrap;text-shadow:0 0 10px rgba(201,162,39,.3)"></div>'+
    '</div>'+
+   '<span id="hy3i" style="position:absolute;bottom:11%;right:2.5%;color:#c9a227;font-weight:bold;font-size:1.6vh;direction:ltr;unicode-bidi:isolate;opacity:.95;z-index:3"></span>'+
    '<div style="position:absolute;bottom:10.5%;left:0;right:0;display:flex;align-items:center;gap:2%;padding:0 2.5%">'+
-     '<span id="hy3i" style="color:#c9a227;font-weight:bold;font-size:1.6vh;direction:ltr;unicode-bidi:isolate;opacity:.9;margin-right:auto;order:9"></span>'+
      '<button id="hy3m" style="font:bold 1.7vh inherit;padding:1.1vh 2.2vh;border:0;border-radius:1vh;background:#a51d1d;color:#fff">القائمة</button>'+
      '<button id="hy3pv" style="font:bold 1.7vh inherit;padding:1.1vh 1.8vh;border:1px solid #c9a227;border-radius:1vh;background:#111;color:#f2d47f">\u25B6 السابق</button>'+
      '<button id="hy3n" style="font:bold 1.7vh inherit;padding:1.1vh 1.8vh;border:1px solid #c9a227;border-radius:1vh;background:#111;color:#f2d47f">التالي \u25C0</button>'+

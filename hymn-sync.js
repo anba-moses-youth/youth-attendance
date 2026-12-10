@@ -109,8 +109,7 @@ function timedSections(i,dur){
 /* ---------- الصوت من ملفات base64 (كوميتات نصية) ---------- */
 function pad2s(k){var s=String(k);while(s.length<2)s='0'+s;return s}
 function fetchText(u){return fetch(u,{cache:'no-store'}).then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.text()})}
-function b64parts(i){
-  var base=cfg().b64base+anum(i);
+function b64one(base){
   return fetchText(base+'.b64').then(function(t){return [t]}).catch(function(){
     var out=[],k=1;
     function next(){
@@ -121,6 +120,11 @@ function b64parts(i){
     return next();
   });
 }
+/* الصوت الجديد بيتحط في audio2/ — لو مش موجود بيرجع للقديم في audio/ */
+function b64parts(i){
+  var nn=anum(i);
+  return b64one('audio2/'+nn).catch(function(){return b64one(cfg().b64base+nn)});
+}
 function buildB64(i){
   return b64parts(i).then(function(parts){
     var s=parts.join('').replace(/\s+/g,'');
@@ -129,7 +133,7 @@ function buildB64(i){
     return new Blob([u8],{type:'audio/mpeg'});
   });
 }
-function cachedKey(i){var k='aud:'+anum(i);return cacheOK()?caches.open(cfg().cache).then(function(c){return c.match(k)}).then(function(r){return r?r.blob():null}).catch(function(){return null}):Promise.resolve(null)}
+function cachedKey(i){var k='aud2:'+anum(i);return cacheOK()?caches.open(cfg().cache).then(function(c){return c.match(k)}).then(function(r){return r?r.blob():null}).catch(function(){return null}):Promise.resolve(null)}
 /* ترتيب المصادر: كاش الجهاز → لينك مباشر من links.json → base64 في الريبو → audio/NN.mp3 */
 function sourceOf(i){
   return loadLinks().then(function(){
@@ -191,7 +195,7 @@ function dl(i){
       }).then(function(){return caches.match(u)}).then(function(m){ if(!m)throw new Error('nostore') });
     }
     return buildB64(i).then(function(bl){
-      return caches.open(cfg().cache).then(function(c){return c.put('aud:'+k,new Response(bl))});
+      return caches.open(cfg().cache).then(function(c){return c.put('aud2:'+k,new Response(bl))});
     });
   }).then(function(){
     if(st)st.textContent='✔ الصوت متخزن على الجهاز — بيشتغل أوفلاين';

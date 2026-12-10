@@ -1,0 +1,4 @@
+[
+  {"id":"demo-1","name":"اسم تجريبي","g":"s1","points":0,"birthday":"2005-01-01","phone":"01000000000","parent":"01000000001","addr":"عنوان تجريبي","email":"demo@example.com","father":"أب اعتراف تجريبي","notes":"","qr":"DEMOQR1"},
+  {"id":"demo-2","name":"اسم تجريبي ٢","g":"c1","points":0,"birthday":"2003-05-05","phone":"01000000002","parent":"","addr":"","email":"","father":"","notes":"","qr":"DEMOQR2"}
+]

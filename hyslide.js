@@ -8,25 +8,32 @@
     parts.forEach(function(p){
       var lines=p.split('\n').map(function(l){return l.replace(/\s+$/,'')}).filter(function(l){return l.trim()});
       if(!lines.length)return;
-      if(lines.length<=6){out.push(lines.join('\n'));return}
-      for(var k=0;k<lines.length;k+=4)out.push(lines.slice(k,k+4).join('\n'));
+      if(lines.length<=perPage()){out.push(lines.join('\n'));return}
+      for(var k=0;k<lines.length;k+=perPage())out.push(lines.slice(k,k+perPage()).join('\n'));
     });
     return out;
   }
-  /* ٤ سطور (مقطعين) في الصفحة: بنجمع كل سلايدين مع بعض بدل سلايد لكل مقطع */
-  function pairUp(arr){
-    if(!arr||arr.length<2)return arr;
-    var out=[],start=0;
-    if(arr[0].indexOf('\n')<0&&arr[0].length<34){out.push(arr[0]);start=1}
-    for(var k=start;k<arr.length;k+=2)out.push(arr.slice(k,k+2).join('\n'));
-    return out;
+  /* عدد السطور في الصفحة حسب طول الشاشة: هدف ٥ (٤ لـ٦) */
+  function perPage(){var hh=window.innerHeight||800,nn=Math.round(hh/150);if(nn<4)nn=4;if(nn>6)nn=6;return nn}
+  function regroup(lines){var per=perPage(),out=[];for(var k=0;k<lines.length;k+=per)out.push(lines.slice(k,k+per).join('\n'));return out}
+  function flat(arr){
+    var lines=[],title=null;
+    if(arr.length&&arr[0].indexOf('\n')<0&&arr[0].length<34)title=arr[0];
+    for(var a=0;a<arr.length;a++){
+      if(title&&a===0)continue;
+      var ls=String(arr[a]).split('\n');
+      for(var b=0;b<ls.length;b++){var t=ls[b].replace(/\s+$/,'');if(t)lines.push(t)}
+    }
+    var out=regroup(lines);
+    if(title)out.unshift(title);
+    return out.length?out:arr;
   }
   function slidesOf(x){
     if(!x)return [];
     var d=window.HYSLIDES&&window.HYSLIDES[x.id];
-    if(d&&d.length)return pairUp(d.map(function(s){return Array.isArray(s)?s.join('\n'):String(s)}));
+    if(d&&d.length)return flat(d.map(function(s){return Array.isArray(s)?s.join('\n'):String(s)}));
     var f=window.PPFIX&&window.PPFIX[x.id];
-    if(f&&f.length)return pairUp(f.map(function(s){return Array.isArray(s)?s.join('\n'):String(s)}));
+    if(f&&f.length)return flat(f.map(function(s){return Array.isArray(s)?s.join('\n'):String(s)}));
     return chunkText(x.text);
   }
   window.ppSlides=slidesOf;

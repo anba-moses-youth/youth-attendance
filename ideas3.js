@@ -140,7 +140,7 @@ window.libOpen=function(id){
   }
   if(it.text)body+='<div style="white-space:pre-wrap;font-size:19px;line-height:1.9;padding:8px 2px">'+esc(it.text)+'</div>';
   if(!body)body='<div class="sub" style="text-align:center;padding:20px">مفيش محتوى في العنصر ده</div>';
-  m.innerHTML=body;m.scrollTop=0;
+  m.innerHTML='<div style="padding-bottom:130px">'+body+'</div>';m.scrollTop=0;
 };
 window.libJump=function(id){try{var e=document.getElementById(id);if(e)e.scrollIntoView({behavior:'smooth',block:'start'})}catch(x){}};
 var LOGO='church-logo.svg';

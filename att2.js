@@ -183,13 +183,12 @@ window.ATT2.print=function(key,date,topic){
       '.tk{font:bold 22pt monospace;letter-spacing:3mm;direction:ltr;margin-top:3mm}'+
       '.foot{font-size:16pt;line-height:1.7}.sub{font-size:13pt;color:#555}'+
       '</style></head><body onload="setTimeout(function(){window.print()},350)">'+
-      '<div class="sheet"><div style="width:100%;display:flex;align-items:center;justify-content:space-between;gap:4mm">'+
-      '<div style="display:flex;align-items:center;gap:5mm">'+
-      '<img src="'+LOGO+'" alt="" style="width:32mm;height:32mm;object-fit:contain;flex:0 0 auto">'+
-      '<div style="text-align:right"><div style="font-size:24pt;font-weight:700;line-height:1.25">كنيسة السيدة العذراء مريم</div>'+
-      '<div style="font-size:25pt;font-weight:700;line-height:1.25;margin-top:2mm">اجتماع الأنبا موسى للشباب</div></div></div>'+
-      '<img src="'+VIRGIN+'" alt="" style="width:42mm;height:42mm;object-fit:cover;border-radius:3mm;flex:0 0 auto">'+
+      '<div class="sheet"><div style="width:100%;display:flex;align-items:flex-start;justify-content:space-between;gap:4mm">'+
+      '<img src="'+LOGO+'" alt="" style="width:30mm;height:30mm;object-fit:contain;flex:0 0 auto">'+
+      '<img src="'+VIRGIN+'" alt="" style="width:40mm;height:40mm;object-fit:cover;border-radius:3mm;flex:0 0 auto">'+
       '</div>'+
+      '<div style="text-align:center;margin-top:3mm"><div style="font-size:21pt;font-weight:700;line-height:1.35">كنيسة السيدة العذراء مريم</div>'+
+      '<div style="font-size:28pt;font-weight:700;line-height:1.3;margin-top:2mm">اجتماع الأنبا موسى للشباب</div></div>'+
       '<div><h3>'+esc(topic||'حضور الأسبوع')+'</h3><div class="sub" style="font-size:18pt;color:#14202e;direction:ltr;margin-top:2mm">'+esc(dm(date))+'</div></div>'+
       '<div class="qr">'+qr+'</div>'+
       '<div><div class="tk">'+esc(t)+'</div><div class="foot">صوّر الكود وسجّل حضورك</div>'+

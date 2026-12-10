@@ -9,6 +9,7 @@ var CFGK='att.fb.v1';
 var QK='att.queue.v1';
 var COL='attendance';
 
+function isTestName(n){return /(تجرب|اختبار)/.test(String(n||''))}
 function jget(k,d){try{var v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}}
 function jset(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
 
@@ -116,7 +117,7 @@ function watch(){
     S.db.collection(COL).where('week','==',isoWeek()).onSnapshot(function(snap){
       if(S.first){
         S.first=false;
-        var n0=0;snap.forEach(function(dc){if(!/^\s*تجرب/.test(String((dc.data()||{}).name||'')))n0++});
+        var n0=0;snap.forEach(function(dc){if(!isTestName((dc.data()||{}).name))n0++});
         S.count=n0;
         chip();
         return;
@@ -125,7 +126,7 @@ function watch(){
         if(ch.type!=='added')return;
         var d=ch.doc.data()||{};
         var nm=String(d.name||'');
-        if(/^\s*تجرب/.test(nm)){ say('🧪 تسجيل تجربة: '+nm+' (مش محسوب)'); return; }
+        if(isTestName(nm)){ say('🧪 تسجيل تجربة: '+nm+' (مش محسوب)'); return; }
         S.count++;
         beep();vib();
         say('✅ '+(d.name||'حد')+' حضر'+(d.isNew?' (جديد)':''));

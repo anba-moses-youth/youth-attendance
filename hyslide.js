@@ -13,12 +13,20 @@
     });
     return out;
   }
+  /* ٤ سطور (مقطعين) في الصفحة: بنجمع كل سلايدين مع بعض بدل سلايد لكل مقطع */
+  function pairUp(arr){
+    if(!arr||arr.length<2)return arr;
+    var out=[],start=0;
+    if(arr[0].indexOf('\n')<0&&arr[0].length<34){out.push(arr[0]);start=1}
+    for(var k=start;k<arr.length;k+=2)out.push(arr.slice(k,k+2).join('\n'));
+    return out;
+  }
   function slidesOf(x){
     if(!x)return [];
     var d=window.HYSLIDES&&window.HYSLIDES[x.id];
-    if(d&&d.length)return d.map(function(s){return Array.isArray(s)?s.join('\n'):String(s)});
+    if(d&&d.length)return pairUp(d.map(function(s){return Array.isArray(s)?s.join('\n'):String(s)}));
     var f=window.PPFIX&&window.PPFIX[x.id];
-    if(f&&f.length)return f.map(function(s){return Array.isArray(s)?s.join('\n'):String(s)});
+    if(f&&f.length)return pairUp(f.map(function(s){return Array.isArray(s)?s.join('\n'):String(s)}));
     return chunkText(x.text);
   }
   window.ppSlides=slidesOf;

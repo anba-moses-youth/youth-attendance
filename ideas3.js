@@ -164,15 +164,16 @@ window.libPlay=function(id,from){
      '<div id="hy3t" style="font-weight:bold;text-align:center;color:#f2d47f;text-shadow:0 0 10px rgba(201,162,39,.35);line-height:1.35;white-space:pre-wrap"></div>'+
    '</div>'+
    '<div style="display:flex;align-items:center;gap:8px;padding:0 16px 8px;flex:0 0 auto">'+
+     '<span id="hy3i" style="color:#c9a227;font:bold 12px inherit;opacity:.85"></span>'+
+     '<div style="flex:1"></div>'+
      '<button id="hy3m" style="font:bold 14px inherit;padding:9px 14px;border:0;border-radius:8px;background:#a51d1d;color:#fff">القائمة</button>'+
-     '<div style="flex:1;text-align:center;color:#f2d47f;font:bold 14px inherit" id="hy3i"></div>'+
      '<button id="hy3pv" style="font:bold 14px inherit;padding:9px 12px;border:1px solid #c9a227;border-radius:8px;background:#111;color:#f2d47f">\u25B6 السابق</button>'+
      '<button id="hy3n" style="font:bold 14px inherit;padding:9px 12px;border:1px solid #c9a227;border-radius:8px;background:#111;color:#f2d47f">التالي \u25C0</button>'+
    '</div>'+
-   '<div style="background:#14213d;color:#fff;padding:7px 10px;display:flex;align-items:center;gap:8px;justify-content:space-between;font:bold 11px inherit;flex:0 0 auto">'+
+   '<div style="background:#14213d;color:#fff;padding:6px 10px;display:flex;align-items:center;gap:8px;font:bold 11px inherit;flex:0 0 auto">'+
+     '<img src="'+LOGO+'" alt="" style="width:26px;height:26px;border-radius:50%;flex:0 0 auto">'+
      '<span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+CHURCH+'</span>'+
-     '<span style="opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+MEET+'</span>'+
-     '<span id="hy3c" style="white-space:nowrap"></span></div>';
+     '<span style="flex:1;text-align:center;opacity:.9;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+MEET+'</span></div>';
   document.body.appendChild(o);
   var i=Math.max(0,Math.min(lines.length-1,from|0));
   function fit(){
@@ -196,7 +197,6 @@ window.libPlay=function(id,from){
     if(t)t.textContent=lines[i];
     if(c){if(cops[i]){c.textContent=cops[i];c.style.display='block'}else{c.textContent='';c.style.display='none'}}
     var n=document.getElementById('hy3i');if(n)n.textContent=(i+1)+' / '+lines.length;
-    var cc=document.getElementById('hy3c');if(cc)cc.textContent=(i+1)+' / '+lines.length;
     fit();
   }
   function go(d){var n=i+d;if(n<0||n>=lines.length)return;i=n;draw()}

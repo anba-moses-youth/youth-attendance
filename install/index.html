@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ثبّت تطبيق اجتماع الأنبا موسى</title>
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="apple-touch-icon" href="../icon-192.png">
+<meta name="theme-color" content="#f2c230">
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Amiri","Noto Naskh Arabic",Tahoma,Arial,sans-serif;background:#fdf6e3;color:#14202e;
+       display:flex;justify-content:center;padding:18px}
+  .wrap{width:100%;max-width:520px}
+  .card{background:#fff;border:2px solid #e8d9a8;border-radius:20px;padding:20px;text-align:center;
+        box-shadow:0 6px 18px rgba(0,0,0,.06);margin-bottom:16px}
+  .icon{width:96px;height:96px;border-radius:22px;object-fit:cover;box-shadow:0 4px 12px rgba(0,0,0,.18)}
+  h1{font-size:30px;margin:12px 0 6px;line-height:1.3}
+  .sub{font-size:20px;color:#5a5344;margin:0}
+  .btn{display:block;width:100%;margin:18px 0 8px;padding:20px;border:0;border-radius:18px;
+       background:#111;color:#f2c230;font:bold 26px inherit;cursor:pointer}
+  .btn:active{transform:scale(.99)}
+  .hint{font-size:18px;color:#7a7263;margin:6px 0 0}
+  h2{font-size:23px;margin:0 0 10px;text-align:right}
+  ol{margin:0;padding:0 22px 0 0;font-size:21px;line-height:1.9;text-align:right}
+  li{margin-bottom:6px}
+  .tag{display:inline-block;background:#eef7ee;color:#1f6b2a;border:1.5px solid #bfe3c2;
+       border-radius:12px;padding:8px 12px;font-size:19px;margin-top:6px}
+  a.open{display:block;text-align:center;margin-top:14px;font-size:20px;color:#8a6d00;text-decoration:none;font-weight:700}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="card">
+    <img class="icon" src="../icon-192.png" alt="">
+    <h1>اجتماع الأنبا موسى للشباب</h1>
+    <p class="sub">كنيسة السيدة العذراء مريم</p>
+    <button class="btn" id="inst">ثبّت التطبيق</button>
+    <p class="hint" id="hint">دوس الزرار وهتلاقي التطبيق على شاشة موبايلك زي أي تطبيق تاني.</p>
+  </div>
+
+  <div class="card">
+    <h2>📱 على أندرويد (Chrome)</h2>
+    <ol>
+      <li>افتح التطبيق من الرابط.</li>
+      <li>دوس على الثلاث نقط ⋮ فوق يمين.</li>
+      <li>اختار «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».</li>
+    </ol>
+  </div>
+
+  <div class="card">
+    <h2>🍏 على الآيفون (Safari)</h2>
+    <ol>
+      <li>افتح الرابط بمتصفح Safari.</li>
+      <li>دوس على زرار المشاركة ⬆️ تحت.</li>
+      <li>اختار «إضافة إلى الشاشة الرئيسية» ثم «إضافة».</li>
+    </ol>
+  </div>
+
+  <div class="card">
+    <h2>✅ حاجات مهمة</h2>
+    <p style="font-size:21px;line-height:1.8;margin:0;text-align:right">
+      التطبيق بيشتغل من غير نت بعد أول فتح.<br>
+      فيه الترانيم والكلمات، قراءات الجمعة، الكود الأسبوعي، والحضور.
+    </p>
+    <div class="tag">أوفلاين بعد أول فتح</div>
+    <a class="open" href="../index.html">افتح التطبيق دلوقتي ←</a>
+  </div>
+
+</div>
+
+<script>
+(function(){
+  var btn=document.getElementById('inst'), hint=document.getElementById('hint');
+  var deferred=null;
+  window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();deferred=e;});
+  btn.addEventListener('click',function(){
+    if(deferred){deferred.prompt();deferred=null;return;}
+    var ua=navigator.userAgent||'';
+    var ios=/iPad|iPhone|iPod/.test(ua);
+    hint.textContent = ios
+      ? 'على الآيفون: من Safari دوس زرار المشاركة ⬆️ تحت ← «إضافة إلى الشاشة الرئيسية» ← «إضافة».'
+      : 'من Chrome: دوس الثلاث نقط ⋮ فوق يمين ← «تثبيت التطبيق». ولو مش لاقيها، التطبيق مثبّت خلاص على موبايلك.';
+  });
+  window.addEventListener('appinstalled',function(){hint.textContent='تم التثبيت ✅ هتلاقي الأيقونة على شاشة موبايلك.';});
+})();
+</script>
+</body>
+</html>

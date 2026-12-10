@@ -156,7 +156,7 @@ var hy3New=function(id,from){
   var o=document.createElement('div');o.id='hy3p';
   o.setAttribute('style','position:fixed;inset:0;z-index:100001;background:#000;color:#f0d27a;display:flex;flex-direction:column;direction:rtl;font-family:Arial,Tahoma,sans-serif;overflow:hidden');
   o.innerHTML=
-   '<div style="position:absolute;inset:7px;border:2px solid #c9a227;border-radius:8px;pointer-events:none"></div>'+
+   '<div style="position:absolute;inset:5px;border:1.5px solid #d4af37;border-radius:8px;pointer-events:none;z-index:4;box-shadow:0 0 0 1px rgba(212,175,55,.35) inset"></div>'+
    '<div style="position:absolute;top:14px;left:14px;width:52px;height:52px;z-index:3"><img src="'+LOGO+'" alt="" style="width:100%;height:100%;border-radius:50%;border:1px solid #c9a227"></div>'+
    '<div style="position:absolute;top:14px;right:16px;font-size:30px;line-height:1;color:#e8c46a;z-index:3">\u271D</div>'+
    '<div id="hy3b" style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:70px 16px 8px;overflow:hidden">'+
@@ -164,16 +164,18 @@ var hy3New=function(id,from){
      '<div id="hy3t" style="font-weight:bold;text-align:center;color:#f2d47f;text-shadow:0 0 10px rgba(201,162,39,.35);line-height:1.35;white-space:pre-wrap"></div>'+
    '</div>'+
    '<div style="display:flex;align-items:center;gap:8px;padding:0 16px 8px;flex:0 0 auto">'+
-     '<span id="hy3i" style="color:#c9a227;font:bold 12px inherit;opacity:.85"></span>'+
+     '<span id="hy3i" style="color:#c9a227;font:bold 12px inherit;opacity:.85;direction:ltr;unicode-bidi:isolate"></span>'+
      '<div style="flex:1"></div>'+
      '<button id="hy3m" style="font:bold 14px inherit;padding:9px 14px;border:0;border-radius:8px;background:#a51d1d;color:#fff">القائمة</button>'+
      '<button id="hy3pv" style="font:bold 14px inherit;padding:9px 12px;border:1px solid #c9a227;border-radius:8px;background:#111;color:#f2d47f">\u25B6 السابق</button>'+
      '<button id="hy3n" style="font:bold 14px inherit;padding:9px 12px;border:1px solid #c9a227;border-radius:8px;background:#111;color:#f2d47f">التالي \u25C0</button>'+
    '</div>'+
-   '<div style="background:#14213d;color:#fff;padding:6px 10px;display:flex;align-items:center;gap:8px;font:bold 11px inherit;flex:0 0 auto">'+
-     '<img src="'+LOGO+'" alt="" style="width:26px;height:26px;border-radius:50%;flex:0 0 auto">'+
-     '<span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+CHURCH+'</span>'+
-     '<span style="flex:1;text-align:center;opacity:.9;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+MEET+'</span></div>';
+   '<div style="background:#14213d;color:#fff;padding:5px 9px;display:flex;align-items:center;gap:7px;flex:0 0 auto">'+
+     '<img src="'+LOGO+'" alt="" style="width:24px;height:24px;border-radius:50%;flex:0 0 auto">'+
+     '<div style="flex:1;min-width:0;text-align:center;line-height:1.35">'+
+       '<div style="font:bold 10.5px inherit;white-space:normal;word-break:break-word">'+CHURCH+'</div>'+
+       '<div style="font:bold 10.5px inherit;opacity:.9;white-space:normal;word-break:break-word">'+MEET+'</div>'+
+     '</div></div>';
   document.body.appendChild(o);
   var i=Math.max(0,Math.min(lines.length-1,from|0));
   function fit(){

@@ -174,7 +174,7 @@ window.libPlay=function(id,from){
     /* لو السطر طويل: نسمح بسطرين-تلاتة كحد أقصى ونصغّر لحد ما يدخل */
     t.style.whiteSpace='pre-wrap';
     var ok=20;
-    for(var s=170;s>=20;s-=4){t.style.fontSize=s+'px';if(t.scrollHeight<=H&&t.scrollWidth<=W){ok=s;break}}
+    for(var s=170;s>=18;s-=3){t.style.fontSize=s+'px';var maxH=Math.min(H,Math.round(s*1.45*3)+8);if(t.scrollHeight<=maxH&&t.scrollWidth<=W){ok=s;break}}
     t.style.fontSize=ok+'px';
   }
   function draw(){var t=document.getElementById('hy3t');if(t)t.textContent=lines[i];var c=document.getElementById('hy3i');if(c)c.textContent=(i+1)+' / '+lines.length;fit()}

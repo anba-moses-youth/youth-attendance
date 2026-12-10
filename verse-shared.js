@@ -71,7 +71,7 @@ function guard(){
 }
 
 function pull(){
-  return fetch(DOC+'&x='+Date.now(),{cache:'no-store'}).then(function(r){
+  return fetch(DOC,{cache:'no-store'}).then(function(r){
     if(r.status===404){
       var c0=cur()||bak();
       if(c0&&c0.text&&isAdmin())push(c0.text,c0.ref||'');

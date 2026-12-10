@@ -166,7 +166,7 @@ var hy3New=function(id,from){
    '<div id="hy3b" style="position:absolute;top:12%;bottom:12.5%;left:3%;right:3%;display:flex;align-items:center;justify-content:center;overflow:hidden">'+
      '<div id="hy3t" style="width:100%;font-weight:bold;text-align:center;color:#f2d47f;text-shadow:0 0 10px rgba(201,162,39,.3)"></div>'+
    '</div>'+
-   '<span id="hy3i" style="position:absolute;bottom:13.8%;right:3%;color:#c9a227;font-weight:bold;font-size:1.6vh;direction:rtl;opacity:.95;z-index:3"></span>'+
+   '<span id="hy3i" style="position:absolute;bottom:14.2%;right:3%;color:#e8c46a;font-weight:bold;font-size:1.9vh;direction:rtl;opacity:.95;z-index:3"></span>'+
    '<div style="position:absolute;bottom:10.5%;left:0;right:0;display:flex;align-items:center;justify-content:center;gap:2%;padding:0 2.5%">'+
      '<button id="hy3m" style="font:bold 1.7vh inherit;padding:1.1vh 2.2vh;border:0;border-radius:1vh;background:#a51d1d;color:#fff">القائمة</button>'+
      '<button id="hy3pv" style="font:bold 1.7vh inherit;padding:1.1vh 1.8vh;border:1px solid #c9a227;border-radius:1vh;background:#111;color:#f2d47f">\u25B6 السابق</button>'+
@@ -201,7 +201,8 @@ var hy3New=function(id,from){
     t.style.fontSize=best+'px';
   }
   function go(d){var n=pi+d;if(n<0||n>=pages.length)return;pi=n;draw();try{history.replaceState({__s:'__play',__a:{id:id,page:pi}},'','')}catch(e){}}
-  document.getElementById('hy3x').onclick=function(){o.remove()};
+  try{var bb=document.getElementById('bk3');if(bb)bb.style.display='none'}catch(e){}
+  document.getElementById('hy3x').onclick=function(){o.remove();try{var bb2=document.getElementById('bk3');if(bb2&&history.state&&history.state.__s)bb2.style.display='block'}catch(e){}};
   document.getElementById('hy3m').onclick=function(){o.remove()};
   document.getElementById('hy3n').onclick=function(){go(1)};
   document.getElementById('hy3pv').onclick=function(){go(-1)};
@@ -249,7 +250,8 @@ window.libPlay=function(id,from){
   }
   function draw(){var t=document.getElementById('hy3t');if(t)t.textContent=lines[i];var c=document.getElementById('hy3i');if(c)c.textContent=(i+1)+' / '+lines.length;fit()}
   function go(d){var n=i+d;if(n<0||n>=lines.length)return;i=n;draw()}
-  document.getElementById('hy3x').onclick=function(){o.remove()};
+  try{var bb=document.getElementById('bk3');if(bb)bb.style.display='none'}catch(e){}
+  document.getElementById('hy3x').onclick=function(){o.remove();try{var bb2=document.getElementById('bk3');if(bb2&&history.state&&history.state.__s)bb2.style.display='block'}catch(e){}};
   document.getElementById('hy3n').onclick=function(){go(1)};
   document.getElementById('hy3pv').onclick=function(){go(-1)};
   var b=document.getElementById('hy3b'),tx=null,ty=null;

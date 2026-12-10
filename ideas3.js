@@ -476,27 +476,7 @@ window.bk3Back=function(){
   setTimeout(__upd,300);
 })();
 
-/* ===== زرار «مقاطع» جنب «عرض سلايدات» في شاشة الترنيمة ===== */
-function hy3qbtn(){
-  try{
-    var bs=[].slice.call(document.querySelectorAll('button')).filter(function(b){return /عرض\s*\d*\s*كسلايدات/.test(b.textContent||'')});
-    if(!bs.length)return;
-    if(document.getElementById('hy3qbtn'))return;
-    var nb=document.createElement('button');nb.id='hy3qbtn';nb.type='button';
-    nb.textContent='📖 عرض مقاطع (ربع ربع)';
-    nb.setAttribute('style','width:100%;padding:14px;font:bold 17px inherit;background:#2b2410;color:#f2c230;border:0;border-radius:14px;margin:8px 0 12px');
-    nb.onclick=function(){
-      var ttl='';
-      try{var d=nb.closest('details');if(d){var sm=d.querySelector('summary');if(sm)ttl=(sm.textContent||'').trim()}}catch(e){}
-      if(!ttl){try{ttl=(document.querySelector('#hd .t')||{}).textContent||''}catch(e){}}
-      var it=(lget().items||[]).filter(function(x){return String(x.title||'').trim()===ttl})[0];
-      if(!it)it=(window.HYMNS||[]).filter(function(h){return String(h.title||'').trim()===ttl})[0];
-      if(!it){try{toast3('مش لاقي كلمات الترنيمة دي')}catch(e){};return}
-      libPlay(it,0);
-    };
-    bs[0].parentNode.insertBefore(nb,bs[0].nextSibling);
-  }catch(e){}
-}
-setInterval(hy3qbtn,1200);
+/* زرار «مقاطع» للترنيمة: متوقف لحد ما نوصل لكلمات الترنيمة من داخل التطبيق */
+
 
 })();

@@ -55,6 +55,7 @@ function token(key){
 
 /* ===== نافذة التسجيل: الجمعة من ٥ لـ٧ مساءً بس ===== */
 var WIN_FROM=18, WIN_TO=19;
+function dm(dstr){var p=String(dstr||'').split('-');if(p.length<3){var d=new Date();return ('0'+d.getDate()).slice(-2)+'/'+('0'+(d.getMonth()+1)).slice(-2)+'/'+d.getFullYear()}return ('0'+p[2]).slice(-2)+'/'+('0'+p[1]).slice(-2)+'/'+p[0]}
 function winOK(d){d=d||new Date();var h=d.getHours()+d.getMinutes()/60;return d.getDay()===5&&h>=WIN_FROM&&h<WIN_TO}
 function winMsg(){return 'الكود مش شغال دلوقتي، التسجيل من ٦ لـ٧ يوم الجمعة'}
 function winLine(){return 'التسجيل من ٦ لـ٧ مساءً يوم الجمعة بس'}
@@ -76,9 +77,9 @@ function panel(){
     var div=document.createElement('div');
     div.id='attwk';
     div.className='card';
-    div.innerHTML='<div style="display:flex;align-items:center;gap:8px"><div style="flex:1"><div class="sub">أسبوع '+esc(key)+'</div>'+
+    div.innerHTML='<div style="display:flex;align-items:center;gap:8px"><div style="flex:1">'+
       '<div class="name" style="font-size:19px">'+(topic?esc(topic):'مفيش موضوع للأسبوع')+'</div>'+
-      '<div class="sub">'+esc(fmt(date))+'</div></div>'+
+      '<div class="sub" style="font-size:17px;direction:ltr">'+esc(dm(date))+'</div></div>'+
       '<button id="attwkedit" style="padding:11px 14px;border-radius:12px;border:1.5px solid #d9c98a;background:#fffdf0;font:bold 14px inherit">✏️</button></div>'+
       '<div style="display:flex;gap:8px;margin-top:10px">'+
       '<button id="attwkqr" style="flex:1;padding:13px;border-radius:12px;border:0;background:#2b2410;color:#f2c230;font:bold 15px inherit">📲 كود الباب</button>'+
@@ -136,14 +137,14 @@ function screen(key,date,topic){
     var qr='';
     try{if(window.qrcode){var q=qrcode(0,'M');q.addData(url);q.make();qr=q.createSvgTag(6,4)}}catch(e){}
     m.innerHTML='<div class="card" style="text-align:center;background:#f2c230">'+
-      '<div class="name" style="font-size:22px">'+(topic?esc(topic):'حضور الأسبوع')+'</div>'+
-      '<div class="sub">'+esc(fmt(date))+' · أسبوع '+esc(key)+'</div></div>'+
+      '<div class="name" style="font-size:24px">'+(topic?esc(topic):'حضور الأسبوع')+'</div>'+
+      '<div class="sub" style="font-size:19px;direction:ltr">'+esc(dm(date))+'</div></div>'+
       '<div class="card" style="text-align:center">'+(qr||'<div class="sub">QR مش متاح</div>')+
       '<div class="name" style="font-size:28px;letter-spacing:3px;direction:ltr">'+esc(tk)+'</div>'+
-      '<div class="sub" id="attregline" style="font-size:16px;font-weight:bold">'+esc(regLine())+'</div></div>'+
+      '</div>'+
       '<button onclick="ATT2.big(\''+esc(tk)+'\',\''+esc(date)+'\',\''+esc(topic).replace(/'/g,"\\'")+'\')" style="width:100%;padding:15px;border-radius:14px;border:0;background:#2b2410;color:#f2c230;font:bold 17px inherit;margin-bottom:10px">🖥️ اعرضه على الشاشة</button>'+
       '<button onclick="ATT2.print(\''+esc(key)+'\',\''+esc(date)+'\',\''+esc(topic).replace(/'/g,"\\'")+'\')" style="width:100%;padding:15px;border-radius:14px;border:1.5px solid #d9c98a;background:#fffdf0;font:bold 16px inherit">🖨️ نزّل PDF للطباعة</button>'+
-      '<div class="sub" style="text-align:center;margin-top:12px">الكود بيتغير لوحده كل أسبوع، وأي كود أسبوع فات بيترفض.</div>';
+      '';
     m.scrollTop=0;
   });
 }
@@ -154,7 +155,7 @@ window.ATT2.big=function(tk,date,topic){
   var url=location.origin+location.pathname+'member.html?w='+tk;
   var qr='';try{if(window.qrcode){var q=qrcode(0,'M');q.addData(url);q.make();qr=q.createSvgTag(10,6)}}catch(e){}
   o.innerHTML='<div style="font:bold 26px inherit;text-align:center">'+(topic?esc(topic):'حضور الأسبوع')+'</div>'+
-    '<div style="font:bold 18px inherit;color:#666;margin:6px 0 10px">'+esc(fmt(date))+'</div>'+
+    '<div style="font:bold 20px inherit;color:#666;margin:6px 0 10px;direction:ltr">'+esc(dm(date))+'</div>'+
     '<div style="width:100%;max-width:78vh">'+(qr||'')+'</div>'+
     '<div style="font:bold 34px monospace;letter-spacing:4px;direction:ltr;margin-top:8px">'+esc(tk)+'</div>'+
     '<div style="font:bold 17px inherit;color:#666;margin-top:8px">صوّر الكود وسجّل حضورك</div>'+
@@ -181,10 +182,10 @@ window.ATT2.print=function(key,date,topic){
       '</style></head><body onload="setTimeout(function(){window.print()},350)">'+
       '<div class="sheet"><div><img class="logo" src="'+location.origin+location.pathname+'icon-192.png" alt="">'+
       '<h1>كنيسة السيدة العذراء مريم</h1><h2>دير ابو حنس</h2><div class="sub">اجتماع الأنبا موسى للشباب</div></div>'+
-      '<div><h3>'+esc(topic||'حضور الأسبوع')+'</h3><div class="sub">'+esc(fmt(date))+' · أسبوع '+esc(key)+'</div></div>'+
+      '<div><h3>'+esc(topic||'حضور الأسبوع')+'</h3><div class="sub" style="font-size:18pt;color:#14202e;direction:ltr;margin-top:2mm">'+esc(dm(date))+'</div></div>'+
       '<div class="qr">'+qr+'</div>'+
       '<div><div class="tk">'+esc(t)+'</div><div class="foot">صوّر الكود وسجّل حضورك</div>'+
-      '<div class="foot" style="margin-top:2mm">التسجيل من ٦ لـ٧ مساءً يوم الجمعة بس</div><div class="sub">الكود بيترفض قبل ٦ وبعد ٧، وبيتغير لوحده كل أسبوع</div></div></div></body></html>');
+      '</div></div></body></html>');
     w.document.close();
   });
 };

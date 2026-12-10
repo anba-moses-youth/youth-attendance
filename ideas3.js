@@ -190,8 +190,8 @@ var hy3New=function(id,from){
    '<div id="hy3b" style="position:absolute;top:16%;bottom:22%;left:4%;right:4%;display:flex;align-items:center;justify-content:center;overflow:hidden">'+
      '<div id="hy3t" style="width:100%;font-weight:bold;text-align:center;color:#f2d47f;text-shadow:0 0 10px rgba(201,162,39,.3)"></div>'+
    '</div>'+
-   '<div id="hy3ref" style="position:absolute;bottom:13%;left:16%;right:16%;text-align:center;color:#e8c46a;font-weight:bold;font-size:2.1vh;border-top:1px solid rgba(201,162,39,.55);padding-top:.7vh;display:none"></div>'+
-   '<span id="hy3i" style="position:absolute;bottom:14.2%;right:3%;color:#e8c46a;font-weight:bold;font-size:1.9vh;direction:rtl;opacity:.95;z-index:3"></span>'+
+   '<div id="hy3ref" style="position:absolute;bottom:18%;left:20%;right:20%;text-align:center;color:#e8c46a;font-weight:bold;font-size:2.1vh;border-top:1px solid rgba(201,162,39,.55);padding-top:.7vh;display:none"></div>'+
+   '<span id="hy3i" style="position:absolute;bottom:18.4%;right:3%;color:#e8c46a;font-weight:bold;font-size:1.9vh;direction:rtl;opacity:.95;z-index:3"></span>'+
    '<div style="position:absolute;bottom:10.5%;left:0;right:0;display:flex;align-items:center;justify-content:center;gap:2%;padding:0 2.5%">'+
      '<button id="hy3m" style="font:bold 1.7vh inherit;padding:1.1vh 2.2vh;border:0;border-radius:1vh;background:#a51d1d;color:#fff">القائمة</button>'+
      '<button id="hy3pv" style="font:bold 1.7vh inherit;padding:1.1vh 1.8vh;border:1px solid #c9a227;border-radius:1vh;background:#111;color:#f2d47f">\u25B6 السابق</button>'+

@@ -15,6 +15,18 @@ var LS='mtg.v1', LASTK='verse.sync.v1', BAK='verse.bak.v1';
 function ld(){try{return JSON.parse(localStorage.getItem(LS))||{}}catch(e){return {}}}
 function sv(o){try{localStorage.setItem(LS,JSON.stringify(o))}catch(e){}}
 function isAdmin(){try{return !!(window.LK&&LK.open&&LK.open())}catch(e){return false}}
+/* القفل مش بيفضل محمّل من أول لحظة، فبنخفي أزرار الخادم بالـCSS لحد ما نتأكد إنه مفتوح.
+   كده مفيش وميض: الزرار مش بيظهر أصلًا قبل التأكيد. */
+function mark(){try{document.body.classList.toggle('vs-admin',isAdmin())}catch(e){}}
+function styleOnce(){
+  try{
+    if(document.getElementById('vs-css'))return;
+    var st=document.createElement('style');st.id='vs-css';
+    st.textContent='#vcard button{display:none!important}body.vs-admin #vcard button{display:revert!important}';
+    (document.head||document.documentElement).appendChild(st);
+  }catch(e){}
+}
+styleOnce();mark();
 function home(){try{if(typeof vHome==='function'){vHome();return true}}catch(e){}try{if(window.vHome){window.vHome();return true}}catch(e){}return false}
 function cur(){var v=ld().verse||{};return {text:String(v.text||''),ref:String(v.ref||'')}}
 function bak(){try{var b=JSON.parse(localStorage.getItem(BAK)||'null');return (b&&b.text)?b:null}catch(e){return null}}
@@ -126,8 +138,8 @@ function wrapSave(){
   }catch(e){}
 }
 
-setTimeout(function(){wrapSave();guard();hideForMembers();},800);
-setInterval(function(){wrapSave();guard();hideForMembers()},2000);
+setTimeout(function(){styleOnce();mark();wrapSave();guard();hideForMembers();},300);
+setInterval(function(){styleOnce();mark();wrapSave();guard();hideForMembers()},1000);
 setInterval(pull,45000);
 setTimeout(pull,500);
 document.addEventListener('visibilitychange',function(){if(!document.hidden){guard();pull()}});

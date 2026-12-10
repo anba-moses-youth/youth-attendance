@@ -148,13 +148,30 @@ var CHURCH='كنيسة السيدة العذراء مريم، دير أبو حن
 var MEET='اجتماع القوى الأنبا موسى الأسود - شباب';
 var hy3New=function(id,from){
   var it=(lget().items||[]).filter(function(x){return String(x.id)===String(id)})[0];if(!it)return;
-  var lines=[],cops=[];
+  var raw=[];
   var secs=(it.sections||[]).filter(function(x){return x&&x.lines&&x.lines.length});
-  if(secs.length)secs.forEach(function(sc){sc.lines.forEach(function(l,i){lines.push(l);cops.push((sc.coptic&&sc.coptic[i])||'')})});
-  else{(it.lines||[]).forEach(function(l,i){lines.push(l);cops.push((it.coptic&&it.coptic[i])||'')})}
-  if(!lines.length)return;
-  var PER=4,pages=[];
-  for(var q=0;q<lines.length;q+=PER)pages.push({a:q,b:Math.min(q+PER,lines.length)});
+  if(secs.length){secs.forEach(function(sc){(sc.lines||[]).forEach(function(l,i){raw.push({t:l,c:(sc.coptic&&sc.coptic[i])||''})})})}
+  else if((it.lines||[]).length){(it.lines||[]).forEach(function(l,i){raw.push({t:l,c:(it.coptic&&it.coptic[i])||''})})}
+  else if(it.text){String(it.text).split(/\r?\n/).forEach(function(l){raw.push({t:l,c:''})})}
+  raw=raw.filter(function(o){return String(o.t||'').trim()!==''});
+  if(!raw.length)return;
+  var MARK=/^[\s\u200f]*(?:[—–\-]\s*)?(قرار|مقطع|الربع|الخورس|اللحن|المرد|الطريقة)/;
+  var st=[],cur=[],hasMark=false;
+  raw.forEach(function(o){
+    var t=String(o.t||'').trim();
+    if(MARK.test(t)){hasMark=true;if(cur.length){st.push(cur);cur=[]}cur.push({lab:t});return}
+    cur.push({t:o.t,c:o.c});
+  });
+  if(cur.length)st.push(cur);
+  if(!hasMark){st=[];for(var q=0;q<raw.length;q+=4)st.push(raw.slice(q,q+4))}
+  else{
+    var flat=[];st.forEach(function(s2){
+      var labs=s2.filter(function(x){return x.lab}),body=s2.filter(function(x){return !x.lab});
+      var chunks=[];for(var k=0;k<body.length;k+=8)chunks.push(body.slice(k,k+8));
+      if(!chunks.length)chunks.push([]);
+      chunks.forEach(function(ch,ci){flat.push((ci===0?labs:[]).concat(ch))});
+    });st=flat;
+  }
   var old=document.getElementById('hy3p');if(old)old.remove();
   var o=document.createElement('div');o.id='hy3p';
   o.setAttribute('style','position:fixed;inset:0;z-index:100001;background:#000;color:#f2d47f;direction:rtl;font-family:Arial,Tahoma,sans-serif;overflow:hidden');
@@ -179,28 +196,38 @@ var hy3New=function(id,from){
        '<div style="font:bold 1.4vh inherit;opacity:.9;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+MEET+'</div>'+
      '</div></div>';
   document.body.appendChild(o);
-  var pi=Math.max(0,Math.min(pages.length-1,from|0));
+  var pi=Math.max(0,Math.min(st.length-1,from|0));
   function ar(n){return String(n).replace(/[0-9]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'[d]})}
   function draw(){
     var t=document.getElementById('hy3t'),ti=document.getElementById('hy3title'),n=document.getElementById('hy3i');
     if(ti)ti.textContent=it.title||'';
-    var pg=pages[pi],h='';
-    for(var k=pg.a;k<pg.b;k++){
-      if(cops[k])h+='<div style="font-size:.5em;color:#e9e2c8;direction:ltr;font-weight:bold;margin:.5vh 0 0">'+esc(cops[k])+'</div>';
-      h+='<div style="margin:0 0 1.6vh">'+esc(lines[k])+'</div>';
-    }
+    var h='';
+    st[pi].forEach(function(x){
+      if(x.lab)h+='<div class="hy3lab" style="color:#c9a227;font-weight:bold;margin:0 0 1.2vh;opacity:.85">'+esc(x.lab)+'</div>';
+      else{
+        if(x.c)h+='<div class="hy3cop" style="color:#e9e2c8;direction:ltr;font-weight:bold;margin:.6vh 0 0">'+esc(x.c)+'</div>';
+        h+='<div class="hy3ln" style="margin:0 0 1.6vh">'+esc(x.t)+'</div>';
+      }
+    });
     if(t)t.innerHTML=h;
-    if(n)n.textContent=ar(pi+1)+' / '+ar(pages.length);
+    if(n)n.textContent=ar(pi+1)+' / '+ar(st.length);
     fit();
   }
   function fit(){
     var b=document.getElementById('hy3b'),t=document.getElementById('hy3t');if(!b||!t)return;
     var W=Math.max(80,b.clientWidth-4),H=Math.max(60,b.clientHeight-4);
-    t.style.width=W+'px';var best=12;
-    for(var s2=Math.min(72,Math.round(W/4));s2>=10;s2--){t.style.fontSize=s2+'px';if(t.scrollHeight<=H&&t.scrollWidth<=W){best=s2;break}}
+    t.style.width=W+'px';var best=10;
+    for(var s2=Math.min(72,Math.round(W/3.2));s2>=10;s2--){t.style.fontSize=s2+'px';if(t.scrollHeight<=H&&t.scrollWidth<=W){best=s2;break}}
     t.style.fontSize=best+'px';
+    try{
+      var labs=t.querySelectorAll('.hy3lab'),lns=t.querySelectorAll('.hy3ln'),cps=t.querySelectorAll('.hy3cop');
+      for(var i2=0;i2<labs.length;i2++)labs[i2].style.fontSize=Math.max(9,Math.round(best*0.5))+'px';
+      for(var i3=0;i3<cps.length;i3++)cps[i3].style.fontSize=Math.max(9,Math.round(best*0.5))+'px';
+      var gap=Math.max(4,Math.round(best*0.18));
+      for(var i4=0;i4<lns.length;i4++)lns[i4].style.marginBottom=gap+'px';
+    }catch(e){}
   }
-  function go(d){var n=pi+d;if(n<0||n>=pages.length)return;pi=n;draw();try{history.replaceState({__s:'__play',__a:{id:id,page:pi}},'','')}catch(e){}}
+  function go(d){var n=pi+d;if(n<0||n>=st.length)return;pi=n;draw();try{history.replaceState({__s:'__play',__a:{id:id,page:pi}},'','')}catch(e){}}
   try{var bb=document.getElementById('bk3');if(bb)bb.style.display='none'}catch(e){}
   document.getElementById('hy3x').onclick=function(){o.remove();try{var bb2=document.getElementById('bk3');if(bb2&&history.state&&history.state.__s)bb2.style.display='block'}catch(e){}};
   document.getElementById('hy3m').onclick=function(){o.remove()};
@@ -448,5 +475,26 @@ window.bk3Back=function(){
   document.body.appendChild(b);
   setTimeout(__upd,300);
 })();
+
+/* ===== زرار «مقاطع» جنب «عرض سلايدات» في شاشة الترنيمة ===== */
+function hy3qbtn(){
+  try{
+    var bs=[].slice.call(document.querySelectorAll('button')).filter(function(b){return /عرض\s*\d*\s*كسلايدات/.test(b.textContent||'')});
+    if(!bs.length)return;
+    if(document.getElementById('hy3qbtn'))return;
+    var nb=document.createElement('button');nb.id='hy3qbtn';nb.type='button';
+    nb.textContent='📖 عرض مقاطع (ربع ربع)';
+    nb.setAttribute('style','width:100%;padding:14px;font:bold 17px inherit;background:#2b2410;color:#f2c230;border:0;border-radius:14px;margin:8px 0 12px');
+    nb.onclick=function(){
+      var t=(document.querySelector('#hd .t')||{}).textContent||'';
+      var all=(lget().items||[]);
+      var it=all.filter(function(x){return String(x.title||'').trim()===String(t).trim()})[0];
+      if(!it){try{toast3('مش لاقي كلمات الترنيمة دي')}catch(e){};return}
+      libPlay(it.id,0);
+    };
+    bs[0].parentNode.insertBefore(nb,bs[0].nextSibling);
+  }catch(e){}
+}
+setInterval(hy3qbtn,1200);
 
 })();

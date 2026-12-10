@@ -337,14 +337,15 @@ window.libPlay=hy3New;
 /* ===== حالة الأوف لاين + تحديث النسخة ===== */
 function offchip(txt,bg){
   try{
+    var ok=/جاهز/.test(txt||'');
     var d=document.getElementById('offchip');
-    if(!d){
-      d=document.createElement('div');d.id='offchip';
-      d.setAttribute('style','position:fixed;bottom:76px;left:12px;z-index:99997;background:#2b2410;color:#f2c230;font:bold 12px Arial,sans-serif;padding:7px 11px;border-radius:16px;box-shadow:0 2px 8px rgba(0,0,0,.25);direction:rtl;cursor:pointer');
-      document.body.appendChild(d);
-    }
-    d.textContent=txt;if(bg)d.style.background=bg;
+    if(!d){d=document.createElement('span');d.id='offchip'}
+    d.textContent=ok?'\u25CF':(txt||'');
+    d.title=(txt||'')+(ok?'':'');
+    d.setAttribute('style','font:bold 11px Arial,sans-serif;color:'+(ok?'#2e7d32':'#b3261e')+';padding:0 4px;cursor:pointer;flex:0 0 auto');
     d.onclick=function(){window.hy3Update()};
+    var hd=document.getElementById('hd');
+    if(hd&&d.parentNode!==hd)hd.appendChild(d);
   }catch(e){}
 }
 function scopePrefix(){
@@ -447,19 +448,35 @@ function __push(name,arg){try{history.pushState({__s:name,__a:(arg===undefined?n
 function __upd(){try{var b=document.getElementById('bk3');if(!b)return;var on=!!(history.state&&history.state.__s);b.style.display=on?'block':'none'}catch(e){}}
 (function(){
   var L0=window.libDraw,O0=window.libOpen,P0=window.libPlay;
-  if(typeof L0==='function')window.libDraw=function(){__push('__lib');return L0.apply(this,arguments)};
-  if(typeof O0==='function')window.libOpen=function(id){__push('__item',id);return O0.call(this,id)};
+  if(typeof L0==='function')window.libDraw=function(){window.__lib=1;window.__read=0;__push('__lib');var r=L0.apply(this,arguments);__fixUI();return r};
+  if(typeof O0==='function')window.libOpen=function(id){window.__read=1;__push('__item',id);var r=O0.call(this,id);__fixUI();return r};
   if(typeof P0==='function')window.libPlay=function(id,from){__push('__play',{id:id,page:(from|0)});return P0.call(this,id,from)};
-  __H.__lib=function(){try{L0.call(window)}catch(e){}};
-  __H.__item=function(id){try{O0.call(window,id)}catch(e){}};
+  __H.__lib=function(){window.__lib=1;window.__read=0;try{L0.call(window)}catch(e){}__fixUI()};
+  __H.__item=function(id){window.__read=1;try{O0.call(window,id)}catch(e){}__fixUI()};
   __H.__play=function(a){if(!a)return;try{var o=document.getElementById('hy3p');if(o)o.remove();P0.call(window,a.id,(a.page|0))}catch(e){}};
+  var G0=window.go;
+  if(typeof G0==='function'){
+    window.go=function(n){window.__lib=0;window.__read=0;__push('__go',n);var r=G0.apply(this,arguments);__fixUI();return r};
+    __H.__go=function(n){window.__lib=0;window.__read=0;try{G0.call(window,n)}catch(e){}__fixUI()};
+  }
   window.addEventListener('popstate',function(e){
     var st=e.state;
     if(st&&st.__s&&__H[st.__s]){__H[st.__s](st.__a);}
-    else{var o=document.getElementById('hy3p');if(o)o.remove();}
+    else{var o=document.getElementById('hy3p');if(o)o.remove();window.__lib=0;window.__read=0;__fixUI();}
     __upd();
   });
 })();
+/* تنظيم الأزرار: مفيش زرار يغطي نص */
+function __fixUI(){
+  try{
+    var lib=!!window.__lib,read=!!window.__read;
+    var u=document.getElementById('updbtn');if(u)u.style.display=lib?'':'none';
+    var ins=document.getElementById('instbtn');if(ins)ins.style.display=(lib||read)?'none':'';
+    var lb=document.getElementById('libbtn');if(lb)lb.style.display=read?'none':'';
+  }catch(e){}
+}
+setInterval(__fixUI,900);
+
 window.bk3Back=function(){
   if(history.state&&history.state.__s){history.back();return}
   var o=document.getElementById('hy3p');if(o)o.remove();

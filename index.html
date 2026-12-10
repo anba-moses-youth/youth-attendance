@@ -173,7 +173,7 @@ async function shareSum(){const t=sumText();if(navigator.share){try{await naviga
   try{await navigator.clipboard.writeText(t);toast('تم النسخ')}catch(e){prompt('انسخ الملخص',t)}}
 
 function vMem(){
-  let h=gBar('vMem()')+`<input placeholder="🔍 بحث بالاسم" value="${esc(q)}" oninput="q=this.value;vMemList()" style="margin-bottom:10px"><button class="btn block" style="margin-bottom:10px" onclick="impX()">📥 استيراد من Excel</button><button class="btn sec block" style="margin-bottom:10px" onclick="go('asg')">🗂 توزيع المخدومين على المجموعات</button><div id="mlist"></div><button class="fab" onclick="editM()">+</button>`;
+  let h=gBar('vMem()')+`<input placeholder="🔍 بحث بالاسم" value="${esc(q)}" oninput="q=this.value;vMemList()" style="margin-bottom:10px"><button class="btn block" style="margin-bottom:10px" onclick="impX()">📥 استيراد من Excel</button><button class="btn sec block" style="margin-bottom:10px" onclick="go('asg')">🗂 توزيع المخدومين على المجموعات</button><button class="btn block" style="margin-bottom:10px" onclick="editM()">➕ مخدوم جديد</button><div id="mlist"></div>`;
   $('#main').innerHTML=h;vMemList();
 }
 function vMemList(){

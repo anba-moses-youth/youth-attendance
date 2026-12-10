@@ -100,13 +100,39 @@ function flush(){
   jset(QK,[]);
   q.forEach(function(r){push(r)});
 }
-function push(rec){
-  if(!rec||!rec.name)return Promise.resolve(false);
-  if(!S.ready){queue(rec);return Promise.resolve(false)}
+/* ===== اسم موحّد + بصمة الاسم: مطابقة الكشف + منع التكرار في نفس الأسبوع ===== */
+function normName(s){
+  return String(s==null?'':s)
+    .replace(/[\u0640\u064B-\u0652\u0670]/g,'')
+    .replace(/[\u0623\u0625\u0622\u0671]/g,'\u0627')
+    .replace(/\u0649/g,'\u064A').replace(/\u0629/g,'\u0647')
+    .replace(/\u0624/g,'\u0648').replace(/\u0626/g,'\u064A')
+    .replace(/[\u0660-\u0669]/g,function(d){return String('\u0660\u0661\u0662\u0663\u0664\u0665\u0666\u0667\u0668\u0669'.indexOf(d))})
+    .replace(/\s+/g,' ').trim();
+}
+function nameHash(n){
   try{
-    var doc={week:rec.week||isoWeek(),name:String(rec.name),phone:rec.phone?String(rec.phone):'',isNew:!!rec.isNew,at:rec.at||new Date().toISOString(),ts:(window.firebase&&firebase.firestore&&firebase.firestore.FieldValue)?firebase.firestore.FieldValue.serverTimestamp():null};
-    return S.db.collection(COL).add(doc).then(function(){return true}).catch(function(){queue(rec);return false});
-  }catch(e){queue(rec);return Promise.resolve(false)}
+    return crypto.subtle.digest('SHA-256',new TextEncoder().encode(normName(n))).then(function(b){
+      var u=new Uint8Array(b),s='';for(var i=0;i<8;i++)s+=('0'+u[i].toString(16)).slice(-2);return s;
+    });
+  }catch(e){return Promise.resolve('')}
+}
+function push(rec){
+  if(!rec||!rec.name)return Promise.resolve('err');
+  if(!S.ready){queue(rec);return Promise.resolve('queued')}
+  var week=rec.week||isoWeek();
+  var hp=rec.h?Promise.resolve(String(rec.h)):nameHash(rec.name);
+  return hp.then(function(h){
+    try{
+      var doc={week:week,name:String(rec.name),phone:rec.phone?String(rec.phone):'',isNew:!!rec.isNew,at:rec.at||new Date().toISOString(),ts:(window.firebase&&firebase.firestore&&firebase.firestore.FieldValue)?firebase.firestore.FieldValue.serverTimestamp():null};
+      var ref=h?S.db.collection(COL).doc(week+'_'+h):S.db.collection(COL).doc();
+      return ref.set(doc).then(function(){return 'ok'}).catch(function(e){
+        var code=(e&&e.code)||'';
+        if(code==='already-exists'||code==='permission-denied')return 'dup';
+        queue(rec);return 'err';
+      });
+    }catch(e){queue(rec);return Promise.resolve('err')}
+  });
 }
 
 /* ===== الاستماع اللحظي ===== */
@@ -175,6 +201,8 @@ window.ATTFX={
   week:isoWeek,
   init:init,
   push:push,
+  normName:normName,
+  nameHash:nameHash,
   setConfig:function(c){if(c){jset(CFGK,c);S.booted=false;S.ready=false;S.watching=false;return init()}return false},
   refresh:chip
 };

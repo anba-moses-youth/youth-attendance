@@ -426,7 +426,7 @@ function instBtn(show){
     if(INSTALLED){if(b)b.remove();return}
     if(!b){
       b=document.createElement('button');b.id='instbtn';b.textContent='⬇️ ثبّت التطبيق';
-      b.setAttribute('style','position:fixed;bottom:76px;right:12px;z-index:99998;background:#14213d;color:#fff;font:bold 13px Arial,sans-serif;padding:10px 14px;border-radius:18px;border:1.5px solid #c9a227;box-shadow:0 2px 10px rgba(0,0,0,.3)');
+      b.setAttribute('style','display:block;width:100%;background:#14213d;color:#fff;font:bold 15px Arial,sans-serif;padding:14px;border-radius:14px;border:1.5px solid #c9a227;margin:0 0 12px');
       b.onclick=function(){window.hy3Install()};
       document.body.appendChild(b);
     }
@@ -495,7 +495,7 @@ function __fixUI(){
     if(u){if(lib){var mm=document.getElementById('main');if(mm&&u.parentNode!==mm){mm.appendChild(u)}u.style.display=''}else{u.style.display='none'}}
     var ins=document.getElementById('instbtn');
     if(ins){if(home&&!INSTALLED){ins.style.display=''}else{ins.remove()}}
-    if(home&&!INSTALLED&&!document.getElementById('instbtn')){try{instBtn(true)}catch(e){}}
+    if(home&&!INSTALLED){try{if(!document.getElementById('instbtn'))instBtn(true);var ib=document.getElementById('instbtn'),mm2=document.getElementById('main');if(ib&&mm2&&ib.parentNode!==mm2){mm2.insertBefore(ib,mm2.firstChild)}}catch(e){}}
     var lb=document.getElementById('libbtn');
     if(lb)lb.style.display=(!lib&&!read&&t==='mem')?'':'none';
     __upd();

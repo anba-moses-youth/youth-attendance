@@ -108,8 +108,7 @@ function libDraw(){
 window.libTab=function(t){LIBTAB=t;libDraw()};
 window.libOpen=function(id){
   var it=(lget().items||[]).filter(function(x){return String(x.id)===String(id)})[0];if(!it)return;
-  var m=document.getElementById('main');
-  var hd=document.getElementById('hd');
+  var m=document.getElementById('main'),hd=document.getElementById('hd');
   if(hd)hd.innerHTML='<button class="ib" style="font-size:26px;font-weight:900" onclick="libDraw()">←</button><div class="t" style="font-size:15px">'+esc(it.title||'')+'</div><span class="ib"></span>';
   var body='';
   if(it.type==='sermon'&&it.url){
@@ -119,10 +118,68 @@ window.libOpen=function(id){
       :'<audio controls src="'+esc(it.url)+'" style="width:100%"></audio>';
     body+='<button onclick="libDl(\''+esc(it.id)+'\')" style="width:100%;padding:15px;font:bold 17px inherit;background:#f2c230;border:0;border-radius:14px;margin-top:12px">⬇️ نزّل الحلقة للاستماع أوف لاين</button>';
   }
+  var secs=(it.sections||[]).filter(function(x){return x&&x.lines&&x.lines.length});
+  if(secs.length){
+    body+='<button onclick="libPlay(\''+esc(it.id)+'\',0)" style="width:100%;padding:16px;font:bold 18px inherit;background:#2b2410;color:#f2c230;border:0;border-radius:14px;margin:8px 0 12px">▶ عرض شطر شطر</button>';
+    if(secs.length>1){
+      body+='<div style="display:flex;gap:6px;overflow-x:auto;padding:2px 2px 10px">'+secs.map(function(sc,i){
+        return '<button onclick="libJump(\'s'+i+'\')" style="flex:0 0 auto;padding:10px 13px;border-radius:16px;border:1.5px solid #d9c98a;background:#fffdf0;font:bold 14px inherit;color:#222">'+esc(sc.t||('قسم '+num(i+1)))+'</button>';
+      }).join('')+'</div>';
+    }
+    body+=secs.map(function(sc,i){
+      return '<div id="s'+i+'" style="margin:14px 0 6px">'+
+        (sc.t?'<div style="font:900 20px inherit;color:#8a6d00;border-bottom:2px solid #f2c230;padding-bottom:6px;margin-bottom:8px">'+esc(sc.t)+'</div>':'')+
+        sc.lines.map(function(l){return '<div style="font-size:19px;line-height:1.9;padding:2px 0">'+esc(l)+'</div>'}).join('')+
+      '</div>';
+    }).join('');
+  }else if(it.lines&&it.lines.length){
+    body+='<button onclick="libPlay(\''+esc(it.id)+'\',0)" style="width:100%;padding:16px;font:bold 18px inherit;background:#2b2410;color:#f2c230;border:0;border-radius:14px;margin:8px 0 12px">▶ عرض شطر شطر</button>';
+    body+=it.lines.map(function(l){return '<div style="font-size:19px;line-height:1.9;padding:2px 0">'+esc(l)+'</div>'}).join('');
+  }
   if(it.text)body+='<div style="white-space:pre-wrap;font-size:19px;line-height:1.9;padding:8px 2px">'+esc(it.text)+'</div>';
-  if(it.url&&it.type!=='sermon')body+='<a href="'+esc(it.url)+'" target="_blank" rel="noopener" style="display:block;text-align:center;padding:14px;background:#f2c230;color:#222;border-radius:14px;font-weight:800;text-decoration:none;margin-top:12px">افتح الملف</a>';
   if(!body)body='<div class="sub" style="text-align:center;padding:20px">مفيش محتوى في العنصر ده</div>';
   m.innerHTML=body;m.scrollTop=0;
+};
+window.libJump=function(id){try{var e=document.getElementById(id);if(e)e.scrollIntoView({behavior:'smooth',block:'start'})}catch(x){}};
+window.libPlay=function(id,from){
+  var it=(lget().items||[]).filter(function(x){return String(x.id)===String(id)})[0];if(!it)return;
+  var lines=[];
+  var secs=(it.sections||[]).filter(function(x){return x&&x.lines&&x.lines.length});
+  if(secs.length)secs.forEach(function(sc){lines=lines.concat(sc.lines)});
+  else lines=(it.lines||[]).slice();
+  if(!lines.length)return;
+  var old=document.getElementById('hy3p');if(old)old.remove();
+  var o=document.createElement('div');o.id='hy3p';
+  o.setAttribute('style','position:fixed;inset:0;z-index:100001;background:#fff;color:#000;display:flex;flex-direction:column;direction:rtl');
+  o.innerHTML='<div style="display:flex;align-items:center;gap:8px;padding:8px 10px;flex:0 0 auto">'+
+    '<button id="hy3x" style="font:bold 16px sans-serif;padding:9px 13px;border:0;border-radius:10px;background:#f4c430;color:#222">✕ رجوع</button>'+
+    '<div style="flex:1;font:13px sans-serif;color:#888;text-align:center;overflow:hidden;white-space:nowrap;text-overflow:ellipsis">'+esc(it.title||'')+'</div></div>'+
+    '<div id="hy3b" style="flex:1;display:flex;align-items:center;justify-content:center;padding:2vmin 3vmin;overflow:hidden">'+
+      '<div id="hy3t" style="font-family:Arial,Tahoma,sans-serif;font-weight:bold;text-align:center;line-height:1.4;white-space:pre-wrap"></div></div>'+
+    '<div style="display:flex;align-items:center;justify-content:space-between;gap:6px;padding:8px;background:#f4c430;flex:0 0 auto">'+
+      '<button id="hy3pv" style="font:bold 16px sans-serif;padding:10px 12px;border:0;border-radius:10px;background:#fff;color:#222">▶ السابق</button>'+
+      '<span id="hy3i" style="font:bold 15px sans-serif;direction:ltr;color:#222"></span>'+
+      '<button id="hy3n" style="font:bold 16px sans-serif;padding:10px 12px;border:0;border-radius:10px;background:#fff;color:#222">التالي ◀</button></div>';
+  document.body.appendChild(o);
+  var i=Math.max(0,Math.min(lines.length-1,from|0));
+  function fit(){
+    var b=document.getElementById('hy3b'),t=document.getElementById('hy3t');if(!b||!t)return;
+    var W=Math.max(80,b.clientWidth-12),H=Math.max(80,b.clientHeight-12);t.style.width=W+'px';
+    var lo=12,hi=190,best=lo;
+    for(var k=0;k<14;k++){var mid=(lo+hi)/2;t.style.fontSize=mid+'px';if(t.scrollHeight<=H&&t.scrollWidth<=W+1){best=mid;lo=mid}else{hi=mid}}
+    t.style.fontSize=Math.max(12,Math.floor(best))+'px';
+  }
+  function draw(){var t=document.getElementById('hy3t');if(t)t.textContent=lines[i];var c=document.getElementById('hy3i');if(c)c.textContent=(i+1)+' / '+lines.length;fit()}
+  function go(d){var n=i+d;if(n<0||n>=lines.length)return;i=n;draw()}
+  document.getElementById('hy3x').onclick=function(){o.remove()};
+  document.getElementById('hy3n').onclick=function(){go(1)};
+  document.getElementById('hy3pv').onclick=function(){go(-1)};
+  var b=document.getElementById('hy3b'),tx=null,ty=null;
+  b.addEventListener('touchstart',function(e){if(e.touches.length!==1)return;tx=e.touches[0].clientX;ty=e.touches[0].clientY},{passive:true});
+  b.addEventListener('touchend',function(e){if(tx===null)return;var dx=e.changedTouches[0].clientX-tx,dy=e.changedTouches[0].clientY-ty;tx=null;if(Math.abs(dx)>45&&Math.abs(dx)>Math.abs(dy)){go(dx<0?1:-1)}},{passive:true});
+  b.addEventListener('click',function(){go(1)});
+  window.addEventListener('resize',fit);
+  draw();
 };
 window.libDl=function(id){
   var it=(lget().items||[]).filter(function(x){return String(x.id)===String(id)})[0];if(!it||!it.url)return;
@@ -142,5 +199,30 @@ if(document.readyState==='complete'||document.readyState==='interactive')setTime
 else document.addEventListener('DOMContentLoaded',function(){setTimeout(libBtn,1200)});
 setTimeout(libBtn,3000);
 try{if(!lget().items||!lget().items.length){window.libSync().then(function(){try{libDraw()}catch(e){}}).catch(function(){})}}catch(e){}
+
+
+/* ===== إصلاحات صغيرة: زرار البيت + تايل «كل الأدوات» ===== */
+function hy3fix(){
+  try{
+    var hd=document.getElementById('hd'),b=hd&&hd.querySelector('button');
+    if(b&&/go\('home'\)/.test(b.getAttribute('onclick')||'')&&!b.__hy3f){
+      b.__hy3f=1;
+      b.onclick=function(){try{go('home')}catch(e){}try{var m=document.getElementById('main');if(m)m.scrollTop=0;window.scrollTo(0,0)}catch(e){}};
+    }
+    var x=document.getElementById('xtile');
+    if(x&&!x.__hy3f){
+      x.__hy3f=1;
+      x.onclick=function(){
+        var m0=document.getElementById('main'),before=m0?m0.textContent:'';
+        try{MTG.o('xHome')}catch(e){}
+        setTimeout(function(){
+          var m=document.getElementById('main'),after=m?m.textContent:'';
+          if(!m||after===before||after.indexOf('المحتوى')<0){try{XAM.go('xHome')}catch(e){}}
+        },220);
+      };
+    }
+  }catch(e){}
+}
+setTimeout(hy3fix,1400);setTimeout(hy3fix,3200);setInterval(hy3fix,2500);
 
 })();

@@ -38,6 +38,7 @@
     <p class="sub">كنيسة السيدة العذراء مريم</p>
     <button class="btn" id="inst">ثبّت التطبيق</button>
     <p class="hint" id="hint">دوس الزرار وهتلاقي التطبيق على شاشة موبايلك زي أي تطبيق تاني.</p>
+    <p class="hint" style="color:#a11;margin-top:10px"><b>لو الزرار مش بيعمل حاجة:</b> يبقى اللينك مفتوح من جوه واتساب. دوس ⋮ فوق يمين ← «فتح في المتصفح» (Chrome على أندرويد، Safari على الآيفون) وبعدها جرّب تاني.</p>
   </div>
 
   <div class="card">
@@ -71,6 +72,8 @@
 </div>
 
 <script>
+try{ if('serviceWorker' in navigator){ navigator.serviceWorker.register('../sw.js').catch(function(){}); } }catch(e){}
+
 (function(){
   var btn=document.getElementById('inst'), hint=document.getElementById('hint');
   var deferred=null;

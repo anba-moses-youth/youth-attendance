@@ -457,8 +457,9 @@ function __push(name,arg){try{history.pushState({__s:name,__a:(arg===undefined?n
 function __hasHeaderBack(){
   try{
     var hd=document.getElementById('hd');if(!hd)return false;
-    var bs=hd.querySelectorAll('button,span,a');
-    for(var i=0;i<bs.length;i++){var t=(bs[i].textContent||'').trim();if(t==='\u2190'||t==='\u21A9'||t==='\u2039'||/\u0631\u062c\u0648\u0639/.test(t))return true}
+    var bs=hd.querySelectorAll('button');
+    for(var i=0;i<bs.length;i++){var t=(bs[i].textContent||'').trim();if(t==='\u2190'||t==='\u21A9'||t==='\u2039'||t==='\u2302'||t==='\uD83C\uDFE0'||/\u0631\u062c\u0648\u0639/.test(t))return true}
+    if(bs.length>0)return true;
   }catch(e){}
   return false;
 }

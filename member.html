@@ -133,8 +133,9 @@ function done(c){
 <script>
 /* واجهة المزامنة — جاهزة تتوصل بـFirebase أول ما الإعدادات توصل. دلوقتي بتخزن على الجهاز بس. */
 (function(){ if(window.ATTSYNC)return;
- window.ATTSYNC={ ready:false, cfg:null, push:function(rec){ if(!this.ready){ try{var q=JSON.parse(localStorage.getItem('att.queue.v1'))||[]; q.push(rec); localStorage.setItem('att.queue.v1',JSON.stringify(q.slice(-200)))}catch(e){} return false } /* Firebase insert goes here */ return true } };
+ window.ATTSYNC={ get ready(){return !!(window.ATTFX&&ATTFX.ready)}, cfg:null, push:function(rec){ try{ if(window.ATTFX) return ATTFX.push(rec) }catch(e){} try{var q=JSON.parse(localStorage.getItem('att.queue.v1'))||[]; q.push(rec); localStorage.setItem('att.queue.v1',JSON.stringify(q.slice(-200)))}catch(e){} return false } };
 })();
 </script>
+<script src="attfx.js?v=1"></script>
 </body>
 </html>

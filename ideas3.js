@@ -238,7 +238,7 @@ var hy3New=function(id,from){
   }
   function go(d){var n=pi+d;if(n<0||n>=st.length)return;pi=n;draw();try{history.replaceState({__s:'__play',__a:{id:id,page:pi}},'','')}catch(e){}}
   try{var bb=document.getElementById('bk3');if(bb)bb.style.display='none'}catch(e){}
-  document.getElementById('hy3x').onclick=function(){o.remove();try{var bb2=document.getElementById('bk3');if(bb2&&history.state&&history.state.__s)bb2.style.display='block'}catch(e){}};
+  document.getElementById('hy3x').onclick=function(){o.remove();try{var bb2=document.getElementById('bk3');if(bb2)bb2.style.display='none'}catch(e){}};
   document.getElementById('hy3m').onclick=function(){o.remove()};
   document.getElementById('hy3n').onclick=function(){go(1)};
   document.getElementById('hy3pv').onclick=function(){go(-1)};
@@ -287,7 +287,7 @@ window.libPlay=function(id,from){
   function draw(){var t=document.getElementById('hy3t');if(t)t.textContent=lines[i];var c=document.getElementById('hy3i');if(c)c.textContent=(i+1)+' / '+lines.length;fit()}
   function go(d){var n=i+d;if(n<0||n>=lines.length)return;i=n;draw()}
   try{var bb=document.getElementById('bk3');if(bb)bb.style.display='none'}catch(e){}
-  document.getElementById('hy3x').onclick=function(){o.remove();try{var bb2=document.getElementById('bk3');if(bb2&&history.state&&history.state.__s)bb2.style.display='block'}catch(e){}};
+  document.getElementById('hy3x').onclick=function(){o.remove();try{var bb2=document.getElementById('bk3');if(bb2)bb2.style.display='none'}catch(e){}};
   document.getElementById('hy3n').onclick=function(){go(1)};
   document.getElementById('hy3pv').onclick=function(){go(-1)};
   var b=document.getElementById('hy3b'),tx=null,ty=null;
@@ -306,7 +306,7 @@ function libBtn(){
   try{
     if(document.getElementById('libbtn'))return;
     var b=document.createElement('button');b.id='libbtn';b.textContent='📚';
-    b.setAttribute('style','position:fixed;bottom:12px;right:12px;z-index:99998;width:56px;height:56px;border-radius:50%;border:2px solid #b8860b;background:#f4c430;color:#222;font-size:26px;box-shadow:0 2px 10px rgba(0,0,0,.3)');
+    b.setAttribute('style','position:fixed;bottom:12px;right:12px;z-index:99998;width:56px;height:56px;border-radius:50%;border:2px solid #b8860b;background:#f4c430;color:#222;font-size:26px;box-shadow:0 2px 10px rgba(0,0,0,.3);display:none');
     b.onclick=function(){libDraw()};
     document.body.appendChild(b);
   }catch(e){}
@@ -418,10 +418,11 @@ window.hy3Update=function(){
 /* ===== تثبيت التطبيق (PWA) ===== */
 var IP=null,INSTALLED=false;
 try{INSTALLED=window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches||navigator.standalone===true}catch(e){}
+function __isHome(){try{return (typeof tab==='undefined'||tab==='home')&&!window.__lib&&!window.__read}catch(e){return false}}
 function instBtn(show){
   try{
     var b=document.getElementById('instbtn');
-    if(!show){if(b)b.remove();return}
+    if(!show||!__isHome()){if(b)b.remove();return}
     if(INSTALLED){if(b)b.remove();return}
     if(!b){
       b=document.createElement('button');b.id='instbtn';b.textContent='⬇️ ثبّت التطبيق';
@@ -463,7 +464,7 @@ function __hasHeaderBack(){
   }catch(e){}
   return false;
 }
-function __upd(){try{var b=document.getElementById('bk3');if(!b)return;var on=!!(history.state&&history.state.__s)&&!__hasHeaderBack();b.style.display=on?'block':'none'}catch(e){}}
+function __upd(){try{var b=document.getElementById('bk3');if(b)b.style.display='none'}catch(e){}}
 (function(){
   var L0=window.libDraw,O0=window.libOpen,P0=window.libPlay;
   if(typeof L0==='function')window.libDraw=function(){window.__lib=1;window.__read=0;__push('__lib');var r=L0.apply(this,arguments);__fixUI();return r};
@@ -488,9 +489,14 @@ function __upd(){try{var b=document.getElementById('bk3');if(!b)return;var on=!!
 function __fixUI(){
   try{
     var lib=!!window.__lib,read=!!window.__read;
+    var t='home';try{t=(typeof tab==='undefined')?'home':tab}catch(e){}
+    var home=(!lib&&!read&&t==='home');
     var u=document.getElementById('updbtn');if(u)u.style.display=lib?'':'none';
-    var ins=document.getElementById('instbtn');if(ins)ins.style.display=(lib||read)?'none':'';
-    var lb=document.getElementById('libbtn');if(lb)lb.style.display=read?'none':'';
+    var ins=document.getElementById('instbtn');
+    if(ins){if(home&&!INSTALLED){ins.style.display=''}else{ins.remove()}}
+    if(home&&!INSTALLED&&!document.getElementById('instbtn')){try{instBtn(true)}catch(e){}}
+    var lb=document.getElementById('libbtn');
+    if(lb)lb.style.display=(!lib&&!read&&t==='mem')?'':'none';
     __upd();
     if(window.__offReady){var hd=document.getElementById('hd'),d=document.getElementById('offchip');if(hd&&(!d||d.parentNode!==hd)){try{offchip('جاهز أوف لاين ✓','#1d6b34')}catch(e){}}}
   }catch(e){}

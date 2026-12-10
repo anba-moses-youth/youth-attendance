@@ -29,7 +29,7 @@ function build(){
   var SL=window.HYSLIDES||{};
   ALL.forEach(function(e,i){
     if(e.id&&SL[e.id]&&SL[e.id].length)return;
-    var ls=String(e.text||'').split('\n').map(function(l){return l.replace(/\s+$/,'')}).filter(function(l){return l.trim()});
+    var ls=String(e.text||'').split('\n').map(function(l){return l.replace(/\s+$/,'')}).filter(function(l){return l.trim()&&!/^[\u2014\u2013-]\s*\S{0,12}$/.test(l.trim())});
     if(!ls.length)return;
     var key='hy3-'+i;SL[key]=ls;e.id=key;
   });
@@ -50,4 +50,97 @@ if(typeof _pp==='function'){
     return linesOf([String((x&&x.text)||'')]);
   };
 }
+
+/* ================== المكتبة (ترانيم/صلوات/تماجيد/وعظات) ================== */
+var MAN='content.json',LK='lib.v1',MEDC='lib-media-v1';
+function lget(){try{return JSON.parse(localStorage.getItem(LK))||{v:0,items:[]}}catch(e){return {v:0,items:[]}}}
+function lset(o){try{localStorage.setItem(LK,JSON.stringify(o))}catch(e){}}
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function num(n){return String(n).replace(/[0-9]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'[+d]})}
+function toast3(m){try{var d=document.getElementById('libtoast');if(!d){d=document.createElement('div');d.id='libtoast';d.setAttribute('style','position:fixed;bottom:78px;right:12px;left:12px;max-width:420px;margin:auto;background:#2b2410;color:#fff;padding:12px 16px;border-radius:14px;font:bold 17px sans-serif;text-align:center;z-index:100002');document.body.appendChild(d)}d.textContent=m;d.style.display='block';clearTimeout(window.__lt3);window.__lt3=setTimeout(function(){d.style.display='none'},4000)}catch(e){}}
+function manUrl(){return MAN+'?t='+Date.now()}
+function cacheMedia(it){
+  if(!('caches' in window)||!it.url)return Promise.resolve(false);
+  return caches.open(MEDC).then(function(c){return c.add(new Request(it.url,{mode:'cors'}))}).then(function(){return true}).catch(function(){return false});
+}
+window.libSync=function(){
+  return fetch(manUrl(),{cache:'no-store'}).then(function(r){if(!r.ok)throw new Error('manifest');return r.json()}).then(function(m){
+    var old=lget(),known={};(old.items||[]).forEach(function(i){known[i.id]=1});
+    var items=Array.isArray(m.items)?m.items:[];
+    var added=items.filter(function(i){return !known[i.id]});
+    lset({v:m.v||0,items:items,at:Date.now()});
+    var p=Promise.resolve();
+    added.forEach(function(i){if(i.url)p=p.then(function(){return cacheMedia(i)})});
+    return p.then(function(){return {added:added.length,v:m.v||0,old:old.v||0}});
+  });
+};
+function libUpdate(){
+  toast3('بجيب المحتوى الجديد…');
+  window.libSync().then(function(r){
+    if(r.added)toast3('اتضاف '+num(r.added)+' عنصر');
+    else if(r.v!==r.old)toast3('المحتوى اتحدّث — إصدار '+num(r.v));
+    else toast3('مفيش جديد');
+    libDraw();
+  }).catch(function(){toast3('مش قادر أجيب المحتوى — جرب لما النت يرجع')});
+}
+var LIBTAB='all';
+var TABS=[['all','الكل'],['hymn','ترانيم'],['prayer','صلوات'],['praise','تماجيد'],['sermon','وعظات']];
+function libDraw(){
+  var m=document.getElementById('main');if(!m)return;
+  var d=lget(),items=d.items||[];
+  var hd=document.getElementById('hd');
+  if(hd)hd.innerHTML='<button class="ib" style="font-size:26px;font-weight:900" onclick="XAM.home()">←</button><div class="t" style="font-size:15px">المكتبة</div><span class="ib"></span>';
+  var bar=TABS.map(function(t){
+    var n=(t[0]==='all')?items.length:items.filter(function(i){return i.type===t[0]}).length;
+    return '<button onclick="libTab(\''+t[0]+'\')" style="flex:0 0 auto;padding:11px 15px;border-radius:18px;border:1.5px solid #d9c98a;font:bold 15px inherit;background:'+(LIBTAB===t[0]?'#f2c230':'#fffdf0')+';color:#222">'+t[1]+' ('+num(n)+')</button>';
+  }).join('');
+  var list=items.filter(function(i){return LIBTAB==='all'||i.type===LIBTAB});
+  var rows=list.length?list.map(function(i){
+    return '<div class="card" style="padding:14px" onclick="libOpen(\''+esc(i.id)+'\')">'+
+      '<div class="name" style="font-size:19px">'+esc(i.title||'')+'</div>'+
+      '<div class="sub">'+esc(i.sub||'')+'</div></div>';
+  }).join(''):'<div class="card"><div class="sub" style="text-align:center;padding:18px;line-height:1.8">المكتبة لسه فاضية.<br>المحتوى بيتحمّل من ملف content.json — اضغط «تحديث المحتوى» بعد ما الملف ينزل.</div></div>';
+  m.innerHTML='<div style="display:flex;gap:8px;overflow-x:auto;padding:4px 2px 12px">'+bar+'</div>'+
+    '<button onclick="libUpdate()" style="width:100%;padding:15px;font:bold 18px inherit;background:#2b2410;color:#f2c230;border:0;border-radius:14px;margin-bottom:12px">🔄 تحديث المحتوى</button>'+
+    '<div class="sub" style="text-align:center;margin-bottom:10px">إصدار المحتوى: '+num(d.v||0)+'</div>'+rows;
+  m.scrollTop=0;
+}
+window.libTab=function(t){LIBTAB=t;libDraw()};
+window.libOpen=function(id){
+  var it=(lget().items||[]).filter(function(x){return String(x.id)===String(id)})[0];if(!it)return;
+  var m=document.getElementById('main');
+  var hd=document.getElementById('hd');
+  if(hd)hd.innerHTML='<button class="ib" style="font-size:26px;font-weight:900" onclick="libDraw()">←</button><div class="t" style="font-size:15px">'+esc(it.title||'')+'</div><span class="ib"></span>';
+  var body='';
+  if(it.type==='sermon'&&it.url){
+    var isVid=/\.(mp4|webm|m4v)(\?|$)/i.test(it.url);
+    body+=isVid
+      ?'<video controls playsinline src="'+esc(it.url)+'" style="width:100%;border-radius:14px;background:#000"></video>'
+      :'<audio controls src="'+esc(it.url)+'" style="width:100%"></audio>';
+    body+='<button onclick="libDl(\''+esc(it.id)+'\')" style="width:100%;padding:15px;font:bold 17px inherit;background:#f2c230;border:0;border-radius:14px;margin-top:12px">⬇️ نزّل الحلقة للاستماع أوف لاين</button>';
+  }
+  if(it.text)body+='<div style="white-space:pre-wrap;font-size:19px;line-height:1.9;padding:8px 2px">'+esc(it.text)+'</div>';
+  if(it.url&&it.type!=='sermon')body+='<a href="'+esc(it.url)+'" target="_blank" rel="noopener" style="display:block;text-align:center;padding:14px;background:#f2c230;color:#222;border-radius:14px;font-weight:800;text-decoration:none;margin-top:12px">افتح الملف</a>';
+  if(!body)body='<div class="sub" style="text-align:center;padding:20px">مفيش محتوى في العنصر ده</div>';
+  m.innerHTML=body;m.scrollTop=0;
+};
+window.libDl=function(id){
+  var it=(lget().items||[]).filter(function(x){return String(x.id)===String(id)})[0];if(!it||!it.url)return;
+  cacheMedia(it).then(function(ok){toast3(ok?'اتنزلت على الجهاز — هتشتغل من غير نت':'مش قادر أنزّلها دلوقتي')});
+};
+/* زرار المكتبة في كل الشاشات */
+function libBtn(){
+  try{
+    if(document.getElementById('libbtn'))return;
+    var b=document.createElement('button');b.id='libbtn';b.textContent='📚';
+    b.setAttribute('style','position:fixed;bottom:12px;right:12px;z-index:99998;width:56px;height:56px;border-radius:50%;border:2px solid #b8860b;background:#f4c430;color:#222;font-size:26px;box-shadow:0 2px 10px rgba(0,0,0,.3)');
+    b.onclick=function(){libDraw()};
+    document.body.appendChild(b);
+  }catch(e){}
+}
+if(document.readyState==='complete'||document.readyState==='interactive')setTimeout(libBtn,1200);
+else document.addEventListener('DOMContentLoaded',function(){setTimeout(libBtn,1200)});
+setTimeout(libBtn,3000);
+try{if(!lget().items||!lget().items.length){window.libSync().then(function(){try{libDraw()}catch(e){}}).catch(function(){})}}catch(e){}
+
 })();

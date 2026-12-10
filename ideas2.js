@@ -128,6 +128,8 @@ catScreen('xRun','التشغيل',[
   ['xConf','🙏','تذكير بمواعيد الاعتراف']
 ]);
 catScreen('xMem','المخدومين',[
+  ['xData','🗂️','بيانات المخدومين — استيراد وتصدير'],
+  ['xPhoto','📸','صور المخدومين'],
   ['xMap','🗺️','خريطة الافتقاد — مين محتاج زيارة'],
   ['xHonor','🏅','لوحة شرف ومكافآت كل ٣ شهور'],
   ['xIdeas','💡','صندوق أفكار المخدومين'],
@@ -151,8 +153,8 @@ catScreen('xApp','التطبيق',[
 ]);
 
 /* ---------- IndexedDB للصوت المسجّل ---------- */
-function idb(){return new Promise(function(res,rej){try{var r=indexedDB.open('iam2',1);
-  r.onupgradeneeded=function(){var db=r.result;if(!db.objectStoreNames.contains('blob'))db.createObjectStore('blob')};
+function idb(){return new Promise(function(res,rej){try{var r=indexedDB.open('iam2',2);
+  r.onupgradeneeded=function(){var db=r.result;if(!db.objectStoreNames.contains('blob'))db.createObjectStore('blob');if(!db.objectStoreNames.contains('photo'))db.createObjectStore('photo')};
   r.onsuccess=function(){res(r.result)};r.onerror=function(){rej(r.error)}}catch(e){rej(e)}})}
 function putB(k,b){return idb().then(function(db){return new Promise(function(res,rej){var t=db.transaction('blob','readwrite');t.objectStore('blob').put(b,k);t.oncomplete=function(){res(1)};t.onerror=function(){rej(t.error)}})})}
 function getB(k){return idb().then(function(db){return new Promise(function(res,rej){var t=db.transaction('blob','readonly'),r=t.objectStore('blob').get(k);r.onsuccess=function(){res(r.result)};r.onerror=function(){rej(r.error)}})})}
@@ -715,6 +717,7 @@ reg('xFirst','سجل أول مرة',function(){
   var h='<div class="card" style="background:#f2c230"><div class="name" style="font-size:21px">سجل «أول مرة»</div>'+
     '<div class="sub" style="color:#3a3320">'+N(done)+' مخدوم كملوا أول ٣ خطوات</div></div>';
   h+='<div class="card"><input id="fr_s" placeholder="دوّر باسم…" oninput="XAM.frSearch(this.value)" style="width:100%;padding:12px;border:1.5px solid #d9c98a;border-radius:12px;font:16px inherit"></div>';
+  if(!ms.length)return h+empty('مفيش مخدومين لسه — استورد ملف المخدومين من «بيانات المخدومين».','','')+'<div style="height:120px"></div>';
   h+='<div id="fr_list">'+ms.slice(0,80).map(function(m){return frRow(m,a[m.id])}).join('')+'</div><div style="height:120px"></div>';
   return h;
 });
@@ -819,6 +822,7 @@ reg('xCall','مكالمة افتقاد',function(){
   var h='<div class="card" style="background:#f2c230"><div class="name" style="font-size:21px">مكالمة افتقاد</div>'+
     '<div class="sub" style="color:#3a3320">اضغط على الاسم واتصل بضغطة</div></div>';
   h+='<div class="card"><input id="cl_s" placeholder="دوّر باسم…" oninput="XAM.clSearch(this.value)" style="width:100%;padding:12px;border:1.5px solid #d9c98a;border-radius:12px;font:16px inherit"></div>';
+  if(!list.length)return h+empty('مفيش مخدومين بأرقام موبايل لسه — استورد ملف المخدومين من «بيانات المخدومين».','','')+'<div style="height:120px"></div>';
   h+='<div id="cl_list">'+list.slice(0,60).map(clRow).join('')+'</div><div style="height:120px"></div>';
   return h;
 });
@@ -1124,12 +1128,195 @@ H.bakRestore=function(){
   r.readAsText(f.files[0]);
 };
 
+/* ================= بيانات المخدومين: استيراد/تصدير =================
+   البيانات الشخصية مش موجودة في الريبو ولا في أي ملف عام.
+   بتتحمّل من ملف على جهاز المستخدم مرة واحدة، وبتفضل في localStorage. */
+var MCOLS=['name','g','points','birthday','phone','parent','addr','email','father','notes','qr'];
+function memStore(){try{return JSON.parse(localStorage.getItem('youth-att.v1'))||{}}catch(e){return {}}}
+reg('xData','بيانات المخدومين',function(){
+  var ms=mem();
+  var gs={};ms.forEach(function(m){var g=gName(m.g);gs[g]=(gs[g]||0)+1});
+  var cnt={phone:0,parent:0,birthday:0,addr:0,email:0,father:0,qr:0};
+  ms.forEach(function(m){Object.keys(cnt).forEach(function(k){if(String(m[k]==null?'':m[k]).trim())cnt[k]++})});
+  var LBL={phone:'موبايل',parent:'موبايل ولي الأمر',birthday:'تاريخ الميلاد',addr:'العنوان',email:'إيميل',father:'أب الاعتراف',qr:'كود الحضور'};
+  var h='<div class="card" style="background:#f2c230"><div class="name" style="font-size:21px">بيانات المخدومين</div>'+
+    '<div class="sub" style="color:#3a3320">'+N(ms.length)+' مخدوم على '+N(Object.keys(gs).length)+' مجموعة</div></div>';
+  h+='<div class="card"><div class="name" style="font-size:17px">الملف الخاص</div>'+
+    '<div class="sub" style="margin:6px 0;line-height:1.8">بيانات المخدومين مش جوه التطبيق ولا في الريبو. بتتحمّل من ملف على جهازك مرة واحدة وبتفضل محفوظة على الجهاز.</div>'+
+    '<input id="dt_f" type="file" accept=".json,application/json" style="width:100%;padding:11px;background:#fff;border:1.5px solid #d9c98a;border-radius:12px">'+
+    btn('📥 استورد الملف','XAM.dtImport()')+btn('⬇️ صدّر نسخة من البيانات','XAM.dtExport()',1)+'</div>';
+  h+='<div class="card"><div class="name" style="font-size:17px">اللي محفوظ على الجهاز</div>'+
+    (ms.length?Object.keys(cnt).map(function(k){return '<div class="sub" style="padding:4px 0;display:flex;justify-content:space-between"><span>'+LBL[k]+'</span><b>'+N(cnt[k])+'</b></div>'}).join(''):
+    '<div class="sub">مفيش بيانات لسه — استورد الملف.</div>')+'</div>';
+  return h+'<div style="height:120px"></div>';
+});
+H.dtImport=function(){
+  var f=document.getElementById('dt_f');
+  if(!f||!f.files||!f.files[0]){toast('اختار الملف الأول');return}
+  var rd=new FileReader();
+  rd.onload=function(){
+    var arr=null;
+    try{arr=JSON.parse(rd.result)}catch(e){toast('الملف مش JSON سليم');return}
+    if(arr&&!Array.isArray(arr)&&Array.isArray(arr.members))arr=arr.members;
+    if(!Array.isArray(arr)){toast('الملف مش فيه قايمة مخدومين');return}
+    var y=memStore();y.members=Array.isArray(y.members)?y.members:[];
+    var add=0,upd=0,skip=0;
+    arr.forEach(function(r){
+      if(!r||!String(r.name||'').trim()){skip++;return}
+      var nm=String(r.name).trim(),ph=String(r.phone||'').replace(/\s/g,'');
+      var ex=null;
+      if(r.id)ex=y.members.filter(function(m){return m.id===r.id})[0]||null;
+      if(!ex)ex=y.members.filter(function(m){return String(m.name||'').trim()===nm})[0]||null;
+      if(!ex&&ph)ex=y.members.filter(function(m){return String(m.phone||'').replace(/\s/g,'')===ph})[0]||null;
+      if(ex){MCOLS.forEach(function(k){var v=r[k];if(v!==undefined&&v!==null&&String(v).trim()!=='')ex[k]=(k==='points')?(+v||0):String(v).trim()});upd++}
+      else{var o={id:r.id||uid(),name:nm,phone:'',parent:'',birthday:'',notes:'',father:'',addr:'',points:0,g:'',email:'',qr:''};
+        MCOLS.forEach(function(k){var v=r[k];if(v!==undefined&&v!==null&&String(v).trim()!=='')o[k]=(k==='points')?(+v||0):String(v).trim()});
+        y.members.push(o);add++}
+    });
+    try{localStorage.setItem('youth-att.v1',JSON.stringify(y))}catch(e){toast('مساحة الجهاز اتمتلت');return}
+    alert('تم: اتضاف '+N(add)+' · اتحدّث '+N(upd)+(skip?' · اتخطى '+N(skip):'')+'\nالإجمالي: '+N(y.members.length));
+    setTimeout(function(){location.reload()},500);
+  };
+  rd.readAsText(f.files[0]);
+};
+H.dtExport=function(){
+  var ms=mem();
+  if(!ms.length){toast('مفيش بيانات تصدّرها');return}
+  var out=ms.map(function(m){var o={};MCOLS.forEach(function(k){o[k]=(k==='points')?(+m[k]||0):String(m[k]==null?'':m[k])});o.id=m.id;return o});
+  var b=new Blob([JSON.stringify(out,null,1)],{type:'application/json'});
+  var a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='members-'+today()+'.json';
+  document.body.appendChild(a);a.click();a.remove();toast('اتنزل الملف');
+};
+
+/* ================= صور المخدومين (IndexedDB، مضغوطة) ================= */
+var PHOTO={},PHOK=0;
+function ptx(mode){return idb().then(function(db){return db.transaction('photo',mode).objectStore('photo')})}
+function pPut(k,v){return ptx('readwrite').then(function(s){return new Promise(function(res,rej){var r=s.put(v,k);r.onsuccess=function(){res(1)};r.onerror=function(){rej(r.error)}})})}
+function pDel(k){return ptx('readwrite').then(function(s){return new Promise(function(res,rej){var r=s.delete(k);r.onsuccess=function(){res(1)};r.onerror=function(){rej(r.error)}})})}
+function pLoadAll(){return ptx('readonly').then(function(s){return new Promise(function(res,rej){var ks=s.getAllKeys(),vs=s.getAll();var out={};vs.onsuccess=function(){var vv=vs.result||[];var kk=ks.result||[];kk.forEach(function(k,i){out[k]=vv[i]});res(out)};vs.onerror=function(){rej(vs.error)}})})}
+function compressImg(file,cb){
+  var rd=new FileReader();
+  rd.onload=function(){
+    var img=new Image();
+    img.onload=function(){
+      var mx=250,w=img.width||250,h=img.height||250;
+      if(w>h){if(w>mx){h=Math.round(h*mx/w);w=mx}}else{if(h>mx){w=Math.round(w*mx/h);h=mx}}
+      var c=document.createElement('canvas');c.width=w;c.height=h;
+      var x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,w,h);x.drawImage(img,0,0,w,h);
+      try{cb(c.toDataURL('image/jpeg',0.72))}catch(e){cb(null)}
+    };
+    img.onerror=function(){cb(null)};
+    img.src=rd.result;
+  };
+  rd.onerror=function(){cb(null)};
+  rd.readAsDataURL(file);
+}
+function phImg(id,sz){var d=PHOTO[id];if(!d)return '';
+  return '<img class="xph" src="'+d+'" style="width:'+sz+'px;height:'+sz+'px;border-radius:50%;object-fit:cover;flex:0 0 auto;border:2px solid #f2c230">'}
+/* يحط الصور في قايمة المخدومين وكارت المخدوم — بالـid بالظبط، مش بالاسم */
+function injectPhotos(){
+  try{
+    var main=document.getElementById('main');if(!main)return;
+    var cards=main.querySelectorAll('.card');
+    for(var i=0;i<cards.length;i++){
+      var c=cards[i];
+      if(c.querySelector('img.xph'))continue;
+      var id=null,els=c.querySelectorAll('[onclick]');
+      for(var k=0;k<els.length;k++){
+        var oc=String(els[k].getAttribute('onclick')||'');
+        var mm=oc.match(/MTG\.[A-Za-z]+\('([a-z0-9]{10,20})'\)/)||oc.match(/\('([a-z0-9]{10,20})'\)/);
+        if(mm&&PHOTO[mm[1]]){id=mm[1];break}
+      }
+      if(!id)continue;
+      var im=document.createElement('img');
+      im.className='xph';im.src=PHOTO[id];
+      im.setAttribute('style','width:40px;height:40px;border-radius:50%;object-fit:cover;border:2px solid #f2c230;flex:0 0 auto');
+      var host=els[k];
+      while(host&&host!==c&&!(host.className&&String(host.className).indexOf('grow')>-1))host=host.parentElement;
+      if(!host||host===c)host=c;
+      im.setAttribute('style','float:right;margin:0 0 4px 10px;width:44px;height:44px;border-radius:50%;object-fit:cover;border:2px solid #f2c230');
+      host.insertBefore(im,host.firstChild);
+    }
+  }catch(e){}
+}
+reg('xPhoto','صور المخدومين',function(){
+  var ms=mem().slice().sort(function(a,b){return String(a.name||'').localeCompare(String(b.name||''))});
+  var have=0;ms.forEach(function(m){if(PHOTO[m.id])have++});
+  var h='<div class="card" style="background:#f2c230"><div class="name" style="font-size:21px">صور المخدومين</div>'+
+    '<div class="sub" style="color:#3a3320">'+N(have)+' من '+N(ms.length)+' عندهم صورة · محفوظة على الجهاز</div></div>';
+  if(!ms.length)return h+empty('مفيش مخدومين لسه — استورد ملف المخدومين الأول.','','')+'<div style="height:120px"></div>';
+  h+='<div class="card"><div class="sub">الصورة بتتصغر لـ٢٥٠ بكسل وتتحفظ في IndexedDB — مابتقلشش مساحة التطبيق.</div></div>';
+  h+='<div class="card" style="padding:0">'+ms.map(function(m){
+    return '<div style="display:flex;align-items:center;gap:10px;padding:9px 12px;border-bottom:1px solid #eee">'+
+      (PHOTO[m.id]?phImg(m.id,44):'<div style="width:44px;height:44px;border-radius:50%;background:#f5ecc9;display:flex;align-items:center;justify-content:center;font-size:20px;flex:0 0 auto">👤</div>')+
+      '<div style="flex:1;min-width:0"><div style="font-weight:800;font-size:15px">'+E(m.name)+'</div><div style="font-size:12px;color:#8a7a3a">'+E(gName(m.g))+'</div></div>'+
+      '<button class="btn sec" style="padding:8px 10px;font-size:13px" onclick="XAM.phPick(\''+m.id+'\',1)">📷</button>'+
+      '<button class="btn sec" style="padding:8px 10px;font-size:13px" onclick="XAM.phPick(\''+m.id+'\',0)">🖼️</button>'+
+      (PHOTO[m.id]?'<button class="btn sec" style="padding:8px 10px;font-size:13px" onclick="XAM.phDel(\''+m.id+'\')">🗑️</button>':'')+
+      '</div>';
+  }).join('')+'</div><div style="height:120px"></div>';
+  return h;
+});
+H.phPick=function(id,cam){
+  var inp=document.createElement('input');inp.type='file';inp.accept='image/*';
+  if(cam)inp.setAttribute('capture','environment');
+  inp.style.display='none';document.body.appendChild(inp);
+  inp.onchange=function(){
+    var f=inp.files&&inp.files[0];
+    if(!f){inp.remove();return}
+    compressImg(f,function(d){
+      inp.remove();
+      if(!d){toast('الصورة مش مقروءة');return}
+      pPut(id,d).then(function(){PHOTO[id]=d;toast('اتحفظت الصورة');draw('xPhoto');setTimeout(injectPhotos,80)}).catch(function(){toast('مش قادر أحفظ الصورة')});
+    });
+  };
+  inp.click();
+};
+H.phDel=function(id){
+  if(!confirm('تمسح صورة المخدوم دي؟'))return;
+  pDel(id).then(function(){delete PHOTO[id];draw('xPhoto');toast('اتمسحت')}).catch(function(){toast('مش قادر')});
+};
+
+/* ================= فلتر شهور في أعياد الميلاد ================= */
+var MONA=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+var BDSEL=new Date().getMonth()+1;
+function bdLayer(){
+  try{
+    var main=document.getElementById('main');if(!main)return;
+    var ms=mem().filter(function(m){return /^\d{4}-\d{2}-\d{2}$/.test(String(m.birthday||''))});
+    var bar='<div style="display:flex;gap:6px;overflow-x:auto;padding:4px 2px 10px">'+
+      ['all'].concat([1,2,3,4,5,6,7,8,9,10,11,12]).map(function(m){
+        var on=(m==='all'?BDSEL===0:BDSEL===m);
+        return '<button onclick="XAM.bdSel(\''+m+'\')" style="flex:0 0 auto;padding:9px 14px;border-radius:18px;border:1.5px solid #d9c98a;font:bold 14px inherit;background:'+(on?'#f2c230':'#fffdf0')+';color:#222">'+(m==='all'?'كل الشهور':MONA[m-1])+'</button>';
+      }).join('')+'</div>';
+    var list=ms.filter(function(m){return BDSEL===0||(+m.birthday.slice(5,7))===BDSEL})
+      .sort(function(a,b){return (+a.birthday.slice(8,10))-(+b.birthday.slice(8,10))});
+    var rows=list.length?list.map(function(m){
+      var d=+m.birthday.slice(8,10),mo=+m.birthday.slice(5,7);
+      return '<div class="card row" style="display:flex;align-items:center;gap:10px">'+
+        (PHOTO[m.id]?phImg(m.id,40):'')+
+        '<div class="grow name" style="flex:1">'+E(m.name)+'</div>'+
+        '<span class="badge g" style="background:#f2c230;color:#222;border-radius:12px;padding:4px 10px;font-weight:800;font-size:13px">'+N(d)+' '+MONA[mo-1]+'</span>'+
+        (m.phone?'<a href="'+telLink(m.phone)+'" style="text-decoration:none;font-size:19px;padding:0 4px">📞</a>':'')+
+        (m.phone?'<button onclick="XAM.bdWa(\''+m.id+'\')" style="background:none;border:0;font-size:19px;padding:0 4px">💬</button>':'')+
+        '</div>';
+    }).join(''):'<div class="empty" style="text-align:center;padding:26px;color:#8a7a3a">مفيش أعياد ميلاد في الشهر ده</div>';
+    main.innerHTML=bar+'<div class="sub" style="margin-bottom:8px">'+(BDSEL===0?'كل الشهور':MONA[BDSEL-1])+' — '+N(list.length)+' مخدوم</div>'+rows;
+    main.scrollTop=0;
+  }catch(e){}
+}
+H.bdSel=function(m){BDSEL=(m==='all'?0:+m);bdLayer()};
+H.bdWa=function(id){var m=mBy(id);if(!m)return;open(waLink(m.phone,'كل سنة وانت طيب يا '+m.name+'! 🎂 ربنا يبارك حياتك ويحفظك.'))};
+
 /* ---------- تشغيل ---------- */
 applyDark();
 function boot(){
   try{addTile()}catch(e){}
   try{alertsTick()}catch(e){}
+  try{pLoadAll().then(function(o){PHOTO=o||{};PHOK=1;injectPhotos()}).catch(function(){})}catch(e){}
 }
+var _go3=window.go;
+if(typeof _go3==='function'){window.go=function(t){_go3.apply(this,arguments);setTimeout(function(){if(t==='bd')bdLayer();else injectPhotos()},70)}}
 if(document.readyState==='complete'||document.readyState==='interactive')setTimeout(boot,900);
 else document.addEventListener('DOMContentLoaded',function(){setTimeout(boot,900)});
 setTimeout(boot,2200);

@@ -1,7 +1,7 @@
 /* service worker — أوف لاين كامل.
    القايمة بتتولّد من ملفات index.html نفسها + الأساسيات، وكل ملف بيتحفظ لوحده
    عشان ملف واحد فاشل ميكسرش التثبيت كله. */
-const C='youth-att-v64';
+const C='youth-att-v65';
 const BASE=['./','index.html','manifest.webmanifest','member.html','member.webmanifest',
   'icon-192.png','icon-512.png','icon-maskable.png','parch.jpg','splash.jpg','banner.jpg','group.jpg','church.jpg',
   'tile1.webp','tile2.webp','tile3.webp','tile4.webp','tile5.webp','tile6.webp','tile7.webp',

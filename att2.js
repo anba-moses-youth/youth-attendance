@@ -53,6 +53,12 @@ function token(key){
   return Promise.resolve('00000000');
 }
 
+/* ===== نافذة التسجيل: الجمعة من ٥ لـ٧ مساءً بس ===== */
+var WIN_FROM=18, WIN_TO=19;
+function winOK(d){d=d||new Date();var h=d.getHours()+d.getMinutes()/60;return d.getDay()===5&&h>=WIN_FROM&&h<WIN_TO}
+function winMsg(){return 'الكود مش شغال دلوقتي، التسجيل من ٦ لـ٧ يوم الجمعة'}
+function winLine(){return 'التسجيل من ٦ لـ٧ مساءً يوم الجمعة بس'}
+
 /* ===== لوحة الأسبوع داخل شاشة الحضور ===== */
 function panel(){
   try{
@@ -64,6 +70,7 @@ function panel(){
     var wc=weekCfg(key);
     var date=wc.date||ymd(nextMeeting(d));
     var topic=wc.topic||'';
+    if(!topic&&key===isoWeek(new Date()).key){topic='إشارة قوية';setWeekCfg(key,{topic:topic,date:date})}
     var div=document.createElement('div');
     div.id='attwk';
     div.className='card';
@@ -126,12 +133,21 @@ function screen(key,date,topic){
     var url=location.origin+location.pathname+'member.html?w='+tk;
     var qr='';
     try{if(window.qrcode){var q=qrcode(0,'M');q.addData(url);q.make();qr=q.createSvgTag(6,4)}}catch(e){}
+    if(!winOK()){
+      m.innerHTML='<div class="card" style="text-align:center;background:#fff5f5;border:2px solid #e0b4b4">'+
+        '<div class="name" style="font-size:21px;color:#a11">⛔ الكود مش شغال دلوقتي</div>'+
+        '<div class="sub" style="font-size:17px;margin-top:8px">التسجيل من ٦ لـ٧ يوم الجمعة</div>'+
+        '<div class="sub" style="margin-top:10px">'+esc(fmt(date))+' · أسبوع '+esc(key)+'</div></div>'+
+        '<div class="card" style="text-align:center"><div class="sub">الكود بيشتغل يوم الاجتماع من ٦ لـ٧ مساءً بس، وقبل ٦ أو بعد ٧ بيترفض.</div></div>'+
+        '<button onclick="ATT2.print(\''+esc(key)+'\',\''+esc(date)+'\',\''+esc(topic).replace(/'/g,"\\'")+'\')" style="width:100%;padding:15px;border-radius:14px;border:1.5px solid #d9c98a;background:#fffdf0;font:bold 16px inherit">🖨️ نزّل PDF للطباعة</button>';
+      m.scrollTop=0;return;
+    }
     m.innerHTML='<div class="card" style="text-align:center;background:#f2c230">'+
       '<div class="name" style="font-size:22px">'+(topic?esc(topic):'حضور الأسبوع')+'</div>'+
       '<div class="sub">'+esc(fmt(date))+' · أسبوع '+esc(key)+'</div></div>'+
       '<div class="card" style="text-align:center">'+(qr||'<div class="sub">QR مش متاح</div>')+
       '<div class="name" style="font-size:28px;letter-spacing:3px;direction:ltr">'+esc(tk)+'</div>'+
-      '<div class="sub">الكود شغال لحد آخر يوم '+esc(fmt(ymd(r.sun)))+'</div></div>'+
+      '<div class="sub">'+esc(winLine())+'</div></div>'+
       '<button onclick="ATT2.big(\''+esc(tk)+'\',\''+esc(date)+'\',\''+esc(topic).replace(/'/g,"\\'")+'\')" style="width:100%;padding:15px;border-radius:14px;border:0;background:#2b2410;color:#f2c230;font:bold 17px inherit;margin-bottom:10px">🖥️ اعرضه على الشاشة</button>'+
       '<button onclick="ATT2.print(\''+esc(key)+'\',\''+esc(date)+'\',\''+esc(topic).replace(/'/g,"\\'")+'\')" style="width:100%;padding:15px;border-radius:14px;border:1.5px solid #d9c98a;background:#fffdf0;font:bold 16px inherit">🖨️ نزّل PDF للطباعة</button>'+
       '<div class="sub" style="text-align:center;margin-top:12px">الكود بيتغير لوحده كل أسبوع، وأي كود أسبوع فات بيترفض.</div>';
@@ -175,7 +191,7 @@ window.ATT2.print=function(key,date,topic){
       '<div><h3>'+esc(topic||'حضور الأسبوع')+'</h3><div class="sub">'+esc(fmt(date))+' · أسبوع '+esc(key)+'</div></div>'+
       '<div class="qr">'+qr+'</div>'+
       '<div><div class="tk">'+esc(t)+'</div><div class="foot">صوّر الكود وسجّل حضورك</div>'+
-      '<div class="sub">الكود شغال لحد آخر الأسبوع، وبعد كده بيتغير لوحده</div></div></div></body></html>');
+      '<div class="foot" style="margin-top:2mm">التسجيل من ٦ لـ٧ مساءً يوم الجمعة بس</div><div class="sub">الكود بيترفض قبل ٦ وبعد ٧، وبيتغير لوحده كل أسبوع</div></div></div></body></html>');
     w.document.close();
   });
 };

@@ -6,14 +6,24 @@ if(window.__libhy)return;window.__libhy=1;
 var TARGETS=['salah-el-nom','tamgid-yamama','tamgid-anba-moussa'];
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 function num(n){return String(n).replace(/[0-9]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'[+d]})}
+var CACHE=null;
 function items(){
-  var out=[];
-  try{
-    var d=(typeof lget==='function')?lget():JSON.parse(localStorage.getItem('youth-att.lib')||'null');
-    var all=(d&&d.items)||[];
-    TARGETS.forEach(function(id){all.forEach(function(it){if(String(it.id)===id)out.push(it)})});
-  }catch(e){}
+  if(CACHE&&CACHE.length===TARGETS.length)return CACHE;
+  var all=[],out=[];
+  try{var d=JSON.parse(localStorage.getItem('lib.v1')||'null');all=(d&&d.items)||[]}catch(e){}
+  if(!all.length)return CACHE||[];
+  TARGETS.forEach(function(id){all.forEach(function(it){if(String(it.id)===id)out.push(it)})});
+  if(out.length)CACHE=out;
   return out;
+}
+function pull(){
+  if(items().length)return;
+  fetch('content.json').then(function(r){return r.ok?r.json():null}).then(function(d){
+    if(!d||!d.items)return;
+    var out=[];
+    TARGETS.forEach(function(id){d.items.forEach(function(it){if(String(it.id)===id)out.push(it)})});
+    if(out.length){CACHE=out;try{block()}catch(e){}}
+  }).catch(function(){});
 }
 function textOf(it){
   var out=[];
@@ -45,7 +55,7 @@ function block(){
   var q='';
   try{q=((document.getElementById('hq')||{}).value||'').trim()}catch(e){}
   var its=items();
-  if(!its.length)return;
+  if(!its.length){pull();return}
   if(q){
     var nq=String(q).replace(/[\u064B-\u065F]/g,'');
     its=its.filter(function(it){return String(it.title||'').indexOf(nq)>-1});
@@ -76,5 +86,5 @@ var V0=window.vHy;
 if(typeof V0==='function'){
   window.vHy=function(){var r=V0.apply(this,arguments);setTimeout(block,80);return r};
 }
-try{setTimeout(block,1500)}catch(e){}
+try{setTimeout(function(){block();pull()},1500)}catch(e){}
 })();

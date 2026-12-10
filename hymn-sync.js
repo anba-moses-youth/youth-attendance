@@ -133,7 +133,7 @@ function buildB64(i){
     return new Blob([u8],{type:'audio/mpeg'});
   });
 }
-function cachedKey(i){var k='aud2:'+anum(i);return cacheOK()?caches.open(cfg().cache).then(function(c){return c.match(k)}).then(function(r){return r?r.blob():null}).catch(function(){return null}):Promise.resolve(null)}
+function cachedKey(i){var k='aud3:'+anum(i);return cacheOK()?caches.open(cfg().cache).then(function(c){return c.match(k)}).then(function(r){return r?r.blob():null}).catch(function(){return null}):Promise.resolve(null)}
 /* ترتيب المصادر: كاش الجهاز → لينك مباشر من links.json → base64 في الريبو → audio/NN.mp3 */
 function sourceOf(i){
   return loadLinks().then(function(){

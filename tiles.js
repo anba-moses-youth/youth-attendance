@@ -39,13 +39,13 @@ function tick(){
       b.className='tile';b.id='xtile';
       b.innerHTML='<div class="emo" style="font-size:64px">\uD83E\uDDE9</div><span>الأدوات</span>';
       b.onclick=open;
-      b.style.gridColumn='span 2';
+      b.style.gridColumn='1 / -1';b.style.width='100%';
       t.appendChild(b);
       return;
     }
     /* لو موجودة، خليها في آخر خانة بالظبط وبالاسم الجديد */
     if(t.lastElementChild!==b)t.appendChild(b);
-    if(b.style.gridColumn!=='span 2')b.style.gridColumn='span 2';
+    if(b.style.gridColumn!=='span 2')b.style.gridColumn='1 / -1';b.style.width='100%';
     var sp=b.querySelector('span');
     if(sp&&sp.textContent!=='الأدوات')sp.textContent='الأدوات';
     if(b.onclick!==open)b.onclick=open;

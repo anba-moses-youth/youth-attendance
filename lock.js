@@ -45,14 +45,15 @@ function isOpen(){var s=saved();return !!(s&&s.k)}
 function setOpen(k){try{localStorage.setItem(LSK,JSON.stringify({k:k,t:Date.now()}))}catch(e){}}
 function clearOpen(){try{localStorage.removeItem(LSK)}catch(e){}}
 
+function mems(){try{return (typeof S!=='undefined'&&S&&S.members)?S.members:[]}catch(e){return []}}
 function membersPayload(){
-  var m=(window.S&&S.members)||[];
+  var m=mems();
   return {v:1,at:new Date().toISOString(),n:m.length,members:m.map(function(x){
     return {id:x.id,name:x.name||'',phone:x.phone||'',parent:x.parent||'',birthday:x.birthday||'',father:x.father||'',addr:x.addr||'',notes:x.notes||'',points:x.points||0,g:x.g||''};
   })};
 }
 function mergeMembers(list){
-  if(!window.S)return 0;
+  if(typeof S==='undefined'||!S)return 0;
   S.members=S.members||[];
   var n=0;
   (list||[]).forEach(function(o){
@@ -138,7 +139,7 @@ function entry(env){
 function setup(){
   setTab('lock');
   hd('كود جديد للقايمة');
-  var n=((window.S&&S.members)||[]).length;
+  var n=mems().length;
   box('<div class="card">'+
     '<div class="name" style="font-size:20px">اعمل كود للقايمة</div>'+
     '<div class="sub" style="margin:8px 0 14px;line-height:1.8">الكود ده هو اللي هيفتح أسماء وأرقام المخدومين على أي جهاز. اختار رقم سهل عليك وصعب على غيرك (٦ أرقام أو أكتر).</div>'+

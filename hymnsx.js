@@ -36,13 +36,13 @@ function toolbar(row,orig){
   if(row.querySelector('.hxbar'))return;
   var bar=document.createElement('div');
   bar.className='hxbar';
-  bar.setAttribute('style','display:flex;gap:6px;padding:2px 0 8px');
-  bar.innerHTML='<button type="button" data-a="edit" style="flex:1;padding:9px;border-radius:10px;border:1.5px solid #d9c98a;background:#fffdf0;color:#2b2410;font:bold 14px inherit">✏️ تعديل</button>'+
-    '<button type="button" data-a="del" style="flex:1;padding:9px;border-radius:10px;border:1.5px solid #e0b4b4;background:#fff5f5;color:#a11;font:bold 14px inherit">🗑 حذف</button>';
+  bar.setAttribute('style','display:inline-flex;gap:4px;margin-inline-start:auto;flex:0 0 auto');
+  bar.innerHTML='<button type="button" data-a="edit" title="تعديل" style="padding:7px 10px;border-radius:10px;border:1.5px solid #d9c98a;background:#fffdf0;color:#2b2410;font:bold 14px inherit">✏️</button>'+    '<button type="button" data-a="del" title="حذف" style="padding:7px 10px;border-radius:10px;border:1.5px solid #e0b4b4;background:#fff5f5;color:#a11;font:bold 14px inherit">🗑</button>';
   bar.querySelector('[data-a=edit]').onclick=function(ev){ev.stopPropagation();ev.preventDefault();editSheet(orig)};
   bar.querySelector('[data-a=del]').onclick=function(ev){ev.stopPropagation();ev.preventDefault();doArchive(orig)};
   var sum=row.querySelector('summary');
-  if(sum&&sum.nextSibling)row.insertBefore(bar,sum.nextSibling);else row.appendChild(bar);
+  if(sum){sum.style.display='flex';sum.style.alignItems='center';sum.style.gap='6px';sum.appendChild(bar)}
+  else row.appendChild(bar);
 }
 
 function editSheet(orig){

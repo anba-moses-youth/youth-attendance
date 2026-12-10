@@ -77,7 +77,7 @@ function panel(){
     if(first)m.insertBefore(div,first);else m.appendChild(div);
     document.getElementById('attwkedit').onclick=function(){editWeek(key,date,topic)};
     document.getElementById('attwkqr').onclick=function(){screen(key,date,topic)};
-    document.getElementById('attwkpdf').onclick=function(){printA4(key,date,topic)};
+    document.getElementById('attwkpdf').onclick=function(){window.ATT2.print(key,date,topic)};
   }catch(e){}
 }
 function editWeek(key,date,topic){
@@ -98,7 +98,7 @@ window.ATT2={
     panel();
     try{toast('اتحفظ ✓')}catch(e){}
   },
-  screen:screen,print:printA4,panel:panel,
+  screen:screen,print:function(k,d,t){return window.ATT2.print(k,d,t)},panel:panel,
   undo:function(id,date){
     if(!confirm('ترجّع تسجيل الحضور ده لـ«لم يُسجل»؟'))return;
     try{

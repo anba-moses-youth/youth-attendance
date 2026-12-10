@@ -33,9 +33,20 @@ function applyVerse(text,ref){
   return true;
 }
 
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function cardHtml(v){
+  var edit='<button class="btn sec block" style="margin-top:8px" onclick="MTG.verseEdit()">';
+  return (v.text
+    ?'<div class="sub" style="color:#8a7a3a">آية الأسبوع</div><div class="name" style="font-size:19px;line-height:1.8">'+esc(v.text)+'</div>'+(v.ref?'<div class="sub">'+esc(v.ref)+'</div>':'')+edit+'✏️ تعديل الآية</button>'
+    :'<div class="sub">مفيش آية للأسبوع ده</div>'+edit+'➕ ضيف آية الأسبوع</button>');
+}
 function rerender(){
-  try{var c=document.getElementById('vcard');if(c&&c.parentNode)c.parentNode.removeChild(c)}catch(e){}
-  home();hideForMembers();
+  try{
+    var c=document.getElementById('vcard');
+    if(!c)return;                      /* مش في الرئيسية: البيانات بتظهر أول ما يرجع لها */
+    c.innerHTML=cardHtml(cur());
+    hideForMembers();
+  }catch(e){}
 }
 function hideForMembers(){
   if(isAdmin())return;
@@ -73,9 +84,11 @@ function pull(){
     var f=(j.fields.ref&&j.fields.ref.stringValue)||'';
     var at=(j.fields.at&&j.fields.at.stringValue)||'';
     if(!String(t).trim())return false;            /* السيرفر فاضي: مانمسحش المحلي */
-    if(at&&localStorage.getItem(LASTK)===at)return false;
+    var c=cur();
+    if(at&&localStorage.getItem(LASTK)===at&&c.text===String(t)&&c.ref===String(f||''))return false;
     if(at)try{localStorage.setItem(LASTK,at)}catch(e){}
     if(applyVerse(t,f)){rerender();return true}
+    rerender();
     return false;
   }).catch(function(){return false});
 }

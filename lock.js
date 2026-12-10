@@ -87,18 +87,21 @@ function getEnv(){
     try{return caches.match(FILE).then(function(c){return c?c.json():null}).catch(function(){return null})}catch(e){return null}
   });
 }
+function setTab(t){try{tab=t}catch(e){}}
 function showLock(){
   if(!hasCrypto()){
     hd('قفل القايمة');
     box('<div class="card"><div class="name">المتصفح ده مش بيدعم التشفير</div><div class="sub" style="margin-top:8px">افتح التطبيق من كروم أو سفاري على الموبايل.</div></div>');
     return;
   }
+  setTab('lock');
   hd('قفل القايمة');
   box('<div class="card" style="text-align:center"><div class="name" style="font-size:20px">جاري التحقق…</div></div>');
   getEnv().then(function(env){ if(env&&env.ct){entry(env)} else {setup()} });
 }
 
 function entry(env){
+  setTab('lock');
   hd('قفل القايمة');
   box('<div class="card" style="text-align:center">'+
     '<div class="name" style="font-size:21px">قايمة المخدومين مقفولة</div>'+
@@ -115,6 +118,7 @@ function entry(env){
     btn.textContent='بيفتح…';
     open(env,c).then(function(res){
       setOpen(b64(res.key));
+      setTab('mem');
       var added=mergeMembers(res.data.members);
       try{if(window.__lkRefresh)window.__lkRefresh()}catch(e){}
       try{if(typeof toast==='function')toast(added?'اتفتحت — اتضاف '+added+' مخدوم':'اتفتحت القايمة ✓')}catch(e){}
@@ -132,6 +136,7 @@ function entry(env){
 }
 
 function setup(){
+  setTab('lock');
   hd('كود جديد للقايمة');
   var n=((window.S&&S.members)||[]).length;
   box('<div class="card">'+
@@ -152,6 +157,7 @@ function setup(){
     btn.textContent='بيشفّر…';
     seal(p,c1).then(function(out){
       setOpen(out.key);
+      setTab('mem');
       deliver(out.env);
       try{if(typeof toast==='function')toast('اتشفرت ✓ — ارفع الملف المشفّر')}catch(e){}
       if(typeof vMem==='function')vMem();else if(typeof go==='function')go('mem');

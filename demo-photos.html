@@ -28,6 +28,7 @@ input[type=file]{display:none}
 </style>
 </head>
 <body>
+<input type="file" id="file" accept="image/*">
 <h1>تجربة الصور والفلتر</h1>
 <div class="note">
 دي صفحة تجربة بس — الأسماء وهمية. اضغط «اختار صورة» وهات صورة من الكاميرا أو المعرض، وهتشوفها جنب الاسم وتفضل موجودة بعد ما تقفل الصفحة وتفتحها تاني.
@@ -172,6 +173,5 @@ document.getElementById('wipe').onclick=function(){
 
 idbGetAll().then(function(all){PHOTO=all||{};render()});
 </script>
-<input type="file" id="file" accept="image/*">
 </body>
 </html>

@@ -462,7 +462,7 @@ function __upd(){try{var b=document.getElementById('bk3');if(!b)return;var on=!!
   window.addEventListener('popstate',function(e){
     var st=e.state;
     if(st&&st.__s&&__H[st.__s]){__H[st.__s](st.__a);}
-    else{var o=document.getElementById('hy3p');if(o)o.remove();window.__lib=0;window.__read=0;try{if(typeof window.go==='function')window.go('home')}catch(e){}__fixUI();}
+    else{var o=document.getElementById('hy3p');if(o)o.remove();window.__lib=0;window.__read=0;try{if(__H.__go)__H.__go('home')}catch(e){}__fixUI();}
     __upd();
   });
 })();

@@ -57,6 +57,7 @@ function token(key){
 function panel(){
   try{
     var m=document.getElementById('main');if(!m)return;
+    if(!document.getElementById('alist')){var ow=document.getElementById('attwk');if(ow)ow.remove();return}
     if(m.querySelector('#attwk'))return;
     var d=new Date();
     var key=isoWeek(d).key;

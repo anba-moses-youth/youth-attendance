@@ -25,6 +25,14 @@ function build(){
     if(t.length>70)t=t.slice(0,70);
     put(t,{id:k,text:ls.join('\n'),src:'slides'});
   });
+  /* كل ترنيمة ليها سلايدات سطر سطر: لو مفيش سلايدات جاهزة نعملها من كلماتها */
+  var SL=window.HYSLIDES||{};
+  ALL.forEach(function(e,i){
+    if(e.id&&SL[e.id]&&SL[e.id].length)return;
+    var ls=String(e.text||'').split('\n').map(function(l){return l.replace(/\s+$/,'')}).filter(function(l){return l.trim()});
+    if(!ls.length)return;
+    var key='hy3-'+i;SL[key]=ls;e.id=key;
+  });
   return ALL;
 }
 window.hyAll=function(){return build()};

@@ -454,7 +454,15 @@ setTimeout(function(){
 /* ====== رجوع موحّد + history لكل شاشة ====== */
 var __H={};
 function __push(name,arg){try{history.pushState({__s:name,__a:(arg===undefined?null:arg)},'','')}catch(e){}__upd()}
-function __upd(){try{var b=document.getElementById('bk3');if(!b)return;var on=!!(history.state&&history.state.__s);b.style.display=on?'block':'none'}catch(e){}}
+function __hasHeaderBack(){
+  try{
+    var hd=document.getElementById('hd');if(!hd)return false;
+    var bs=hd.querySelectorAll('button,span,a');
+    for(var i=0;i<bs.length;i++){var t=(bs[i].textContent||'').trim();if(t==='\u2190'||t==='\u21A9'||t==='\u2039'||/\u0631\u062c\u0648\u0639/.test(t))return true}
+  }catch(e){}
+  return false;
+}
+function __upd(){try{var b=document.getElementById('bk3');if(!b)return;var on=!!(history.state&&history.state.__s)&&!__hasHeaderBack();b.style.display=on?'block':'none'}catch(e){}}
 (function(){
   var L0=window.libDraw,O0=window.libOpen,P0=window.libPlay;
   if(typeof L0==='function')window.libDraw=function(){window.__lib=1;window.__read=0;__push('__lib');var r=L0.apply(this,arguments);__fixUI();return r};
@@ -482,6 +490,7 @@ function __fixUI(){
     var u=document.getElementById('updbtn');if(u)u.style.display=lib?'':'none';
     var ins=document.getElementById('instbtn');if(ins)ins.style.display=(lib||read)?'none':'';
     var lb=document.getElementById('libbtn');if(lb)lb.style.display=read?'none':'';
+    __upd();
     if(window.__offReady){var hd=document.getElementById('hd'),d=document.getElementById('offchip');if(hd&&(!d||d.parentNode!==hd)){try{offchip('جاهز أوف لاين ✓','#1d6b34')}catch(e){}}}
   }catch(e){}
 }

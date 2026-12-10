@@ -53,3 +53,26 @@ function tick(){
 }
 try{setInterval(tick,900);setTimeout(tick,300)}catch(e){}
 })();
+
+/* ٤ سطور (مقطعين) في صفحة السلايد بدل سطرين — طبقة فوق hyslide.js، من غير ما نلمس أي شاشة قديمة */
+(function(){
+  if(window.__sl4)return; window.__sl4=1;
+  function wrap(){
+    var f=window.ppSlides;
+    if(typeof f!=='function'||f.__sl4)return false;
+    var g=function(x){
+      var a=f(x);
+      if(!a||a.length<2)return a;
+      var out=[],st=0;
+      if(a[0].indexOf('\n')<0&&a[0].length<34){out.push(a[0]);st=1}
+      for(var k=st;k<a.length;k+=2)out.push(a.slice(k,k+2).join('\n'));
+      return out;
+    };
+    g.__sl4=1;
+    window.ppSlides=g;
+    return true;
+  }
+  var n=0;
+  var t=setInterval(function(){ n++; if(wrap()||n>60)clearInterval(t) },500);
+  try{document.addEventListener('DOMContentLoaded',function(){setTimeout(wrap,600)})}catch(e){}
+})();

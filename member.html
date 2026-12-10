@@ -75,10 +75,10 @@ if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(
 var q=new URLSearchParams(location.search), W=q.get('w');
 if(!W)return;
 var SECRET='anba-moses-door-2026', WIN_FROM=18, WIN_TO=19.5;
-var OPEN_A=new Date(2026,11,10,0,0,0), OPEN_B=new Date(2026,11,11,19,30,0);
 function isoWeek(d){var t=new Date(d.getFullYear(),d.getMonth(),d.getDate());var day=(t.getDay()+6)%7;t.setDate(t.getDate()-day+3);var first=new Date(t.getFullYear(),0,4);var fday=(first.getDay()+6)%7;first.setDate(first.getDate()-fday+3);var wk=1+Math.round((t-first)/604800000);return t.getFullYear()+'-W'+('0'+wk).slice(-2)}
 function hex(b){var s='',u=new Uint8Array(b);for(var i=0;i<u.length;i++)s+=('0'+u[i].toString(16)).slice(-2);return s}
-function winOK(d){d=d||new Date();if(d>=OPEN_A&&d<OPEN_B)return true;var h=d.getHours()+d.getMinutes()/60;return d.getDay()===5&&h>=WIN_FROM&&h<WIN_TO}
+/* نافذة التسجيل: يوم الجمعة من ٦ لـ٧:٣٠ بالظبط. مفيش أي نافذة تجربة. */
+function winOK(d){d=d||new Date();var h=d.getHours()+d.getMinutes()/60;return d.getDay()===5&&h>=WIN_FROM&&h<WIN_TO}
 var CK='mem.checkin.v1';
 function get(){try{return JSON.parse(localStorage.getItem(CK))||null}catch(e){return null}}
 function set(v){try{localStorage.setItem(CK,JSON.stringify(v))}catch(e){}}
@@ -171,6 +171,6 @@ function done(c){
  window.ATTSYNC={ get ready(){return !!(window.ATTFX&&ATTFX.ready)}, cfg:null, push:function(rec){ try{ if(window.ATTFX) return ATTFX.push(rec) }catch(e){} try{var q=JSON.parse(localStorage.getItem('att.queue.v1'))||[]; q.push(rec); localStorage.setItem('att.queue.v1',JSON.stringify(q.slice(-200)))}catch(e){} return false } };
 })();
 </script>
-<script src="attfx.js?v=5"></script>
+<script src="attfx.js?v=7"></script>
 </body>
 </html>

@@ -40,6 +40,11 @@ function hideForMembers(){
 
 function pull(){
   return fetch(DOC+'&x='+Date.now(),{cache:'no-store'}).then(function(r){
+    if(r.status===404){
+      var v=ld().verse||{};
+      if(v.text&&isAdmin())push(v.text,v.ref||'');
+      return null;
+    }
     if(!r.ok)return null;return r.json();
   }).then(function(j){
     if(!j||!j.fields)return false;

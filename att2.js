@@ -182,7 +182,10 @@ window.ATT2.print=function(key,date,topic){
       '.tk{font:bold 22pt monospace;letter-spacing:3mm;direction:ltr;margin-top:3mm}'+
       '.foot{font-size:16pt;line-height:1.7}.sub{font-size:13pt;color:#555}'+
       '</style></head><body onload="setTimeout(function(){window.print()},350)">'+
-      '<div class="sheet"><div style="width:100%;display:flex;justify-content:flex-end"><img src="'+LOGO+'" alt="" style="width:40mm;height:40mm;object-fit:contain"></div>'+
+      '<div class="sheet"><div style="width:100%;display:flex;align-items:center;gap:6mm">'+
+      '<img src="'+LOGO+'" alt="" style="width:38mm;height:38mm;object-fit:contain;flex:0 0 auto">'+
+      '<div style="flex:1;text-align:right"><div style="font-size:19pt;font-weight:700;line-height:1.35">كنيسة السيدة العذراء مريم</div>'+
+      '<div style="font-size:25pt;font-weight:700;line-height:1.35;margin-top:2mm">اجتماع الأنبا موسى للشباب</div></div></div>'+
       '<div><h3>'+esc(topic||'حضور الأسبوع')+'</h3><div class="sub" style="font-size:18pt;color:#14202e;direction:ltr;margin-top:2mm">'+esc(dm(date))+'</div></div>'+
       '<div class="qr">'+qr+'</div>'+
       '<div><div class="tk">'+esc(t)+'</div><div class="foot">صوّر الكود وسجّل حضورك</div>'+

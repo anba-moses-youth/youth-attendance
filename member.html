@@ -92,8 +92,8 @@ crypto.subtle.digest('SHA-256',new TextEncoder().encode(SECRET+key)).then(functi
   if(tk!==String(W).toUpperCase()){ card('<div class="big" style="font-size:24px">⛔ الكود ده قديم</div><div class="sub" style="font-size:18px;margin-top:10px">خد كود الأسبوع من الخادم</div>'); return }
   if(!winOK()){
     var nd=new Date(), hh=nd.getHours()+nd.getMinutes()/60;
-    var msg = (nd.getDay()===5 && hh>=WIN_TO) ? '⛔ التسجيل قفل' : '⏰ التسجيل يفتح ٦:٠٠ مساءً يوم الجمعة';
-    var sub = (nd.getDay()===5 && hh>=WIN_TO) ? 'الاجتماع خلص، التسجيل قفل' : 'التسجيل يوم الجمعة من ٦ لـ٧ بس';
+    var msg = (nd.getDay()===5 && hh>=WIN_TO) ? '⛔ التسجيل قفل' : '⏰ التسجيل مش مفتوح دلوقتي';
+    var sub = 'التسجيل بيفتح وقت الاجتماع بس';
     card('<div class="big" style="font-size:24px">'+msg+'</div><div class="sub" style="font-size:18px;margin-top:10px">'+sub+'</div>'); return }
   var c=get();
   if(c&&c.week===key&&c.name){ done(c); return }

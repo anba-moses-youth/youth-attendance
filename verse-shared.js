@@ -11,6 +11,8 @@ if(window.__verseShared)return;window.__verseShared=1;
 var CFG=window.ATT_FB_CFG||{apiKey:'AIzaSyCDQM6oBqcXeXgpp8UcmzoKo-vdemdkTh0',projectId:'anba-moses'};
 var DOC='https://firestore.googleapis.com/v1/projects/'+CFG.projectId+'/databases/(default)/documents/meta/verse?key='+CFG.apiKey;
 var LS='mtg.v1', LASTK='verse.sync.v1', BAK='verse.bak.v1';
+/* نسخة في الذاكرة: بتخلي الآية تظهر حتى لو التخزين على الجهاز مرفوض أو مليان */
+var MEM=null, STATIC_DONE=false;
 
 function ld(){try{return JSON.parse(localStorage.getItem(LS))||{}}catch(e){return {}}}
 function sv(o){try{localStorage.setItem(LS,JSON.stringify(o))}catch(e){}}
@@ -28,13 +30,16 @@ function styleOnce(){
 }
 styleOnce();mark();
 function home(){try{if(typeof vHome==='function'){vHome();return true}}catch(e){}try{if(window.vHome){window.vHome();return true}}catch(e){}return false}
-function cur(){var v=ld().verse||{};return {text:String(v.text||''),ref:String(v.ref||'')}}
+function cur(){if(MEM&&String(MEM.text||'').trim())return {text:String(MEM.text),ref:String(MEM.ref||'')};var v=ld().verse||{};return {text:String(v.text||''),ref:String(v.ref||'')}}
 function bak(){try{var b=JSON.parse(localStorage.getItem(BAK)||'null');return (b&&b.text)?b:null}catch(e){return null}}
 function setBak(text,ref){if(!text)return;try{localStorage.setItem(BAK,JSON.stringify({text:String(text),ref:String(ref||'')}))}catch(e){}}
 
 function writeLocal(text,ref){
   if(!String(text||'').trim())return false;
-  var o=ld();o.verse={text:String(text),ref:String(ref||'')};sv(o);setBak(text,ref);return true;
+  MEM={text:String(text),ref:String(ref||'')};
+  try{var o=ld();o.verse={text:MEM.text,ref:MEM.ref};sv(o)}catch(e){}
+  setBak(MEM.text,MEM.ref);
+  return true;
 }
 
 function applyVerse(text,ref){
@@ -76,7 +81,9 @@ function hideForMembers(){
 function guard(){
   try{
     var c=cur();
-    if(c.text){setBak(c.text,c.ref);return}
+    if(c.text){setBak(c.text,c.ref);
+      try{if(!String(((ld().verse||{}).text)||''))writeLocal(c.text,c.ref)}catch(e){}
+      return}
     var b=bak();
     if(b&&b.text){writeLocal(b.text,b.ref);rerender()}
   }catch(e){}
@@ -102,7 +109,7 @@ function pull(){
     if(applyVerse(t,f)){rerender();return true}
     rerender();
     return false;
-  }).catch(function(){return false});
+  }).catch(function(){staticVerse();return false});
 }
 
 function push(text,ref){
@@ -122,7 +129,19 @@ function push(text,ref){
     });
 }
 
-window.VERSE_SYNC={pull:pull,push:push,isAdmin:isAdmin};
+/* لو مفيش آية لا في الذاكرة ولا على الجهاز، نجيبها من ملف ثابت على الموقع */
+function staticVerse(){
+  if(STATIC_DONE)return;STATIC_DONE=true;
+  try{
+    fetch('verse.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(j){
+      if(!j||!String(j.text||'').trim())return;
+      if(cur().text)return;
+      if(applyVerse(j.text,j.ref||''))rerender();
+    }).catch(function(){});
+  }catch(e){}
+}
+
+window.VERSE_SYNC={pull:pull,push:push,isAdmin:isAdmin,staticVerse:staticVerse};
 
 function wrapSave(){
   try{
@@ -139,6 +158,7 @@ function wrapSave(){
 }
 
 setTimeout(function(){styleOnce();mark();wrapSave();guard();hideForMembers();},300);
+setTimeout(function(){if(!cur().text)staticVerse()},1500);
 setInterval(function(){styleOnce();mark();wrapSave();guard();hideForMembers()},1000);
 setInterval(pull,45000);
 setTimeout(pull,500);

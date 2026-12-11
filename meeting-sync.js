@@ -19,8 +19,20 @@ function sst(o){try{localStorage.setItem(STK,JSON.stringify(o))}catch(e){}}
 function isAdmin(){try{return !!(window.LK&&LK.open&&LK.open())}catch(e){return false}}
 function toast2(m){try{toast(m)}catch(e){}}
 
+/* حماية: الخطة المشتركة عمرها ما تتمسح بحالة محلية فاضية */
+function hasPlanContent(plans){
+  if(!plans||typeof plans!=='object')return false;
+  var ks=Object.keys(plans);
+  for(var i=0;i<ks.length;i++){
+    var p=plans[ks[i]];
+    if(p&&p.items&&p.items.length)return true;
+  }
+  return false;
+}
+
 /* آخر أسبوعين بس، ولو الحجم زاد نكتفي بواحد */
 function pack(plans){
+  if(!hasPlanContent(plans))return null;
   var ks=Object.keys(plans||{}).sort();
   var out={},i;
   for(i=Math.max(0,ks.length-2);i<ks.length;i++)out[ks[i]]=plans[ks[i]];
@@ -56,6 +68,7 @@ function pull(){
 }
 
 function push(plans){
+  if(!hasPlanContent(plans))return Promise.resolve(false);
   var s0=st();
   var payload=pack(plans);
   if(!payload){toast2('البرنامج أكبر من المساحة المتاحة للمزامنة');return Promise.resolve(false)}
@@ -75,6 +88,7 @@ function tick(){
   if(busy)return;
   if(!isAdmin())return;
   var plans=ld().plans||{};
+  if(!hasPlanContent(plans))return;
   var payload=pack(plans);
   if(!payload)return;
   var s=st();

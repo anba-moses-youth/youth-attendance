@@ -55,16 +55,15 @@ function token(key){
   return Promise.resolve('00000000');
 }
 
-/* ===== نافذة التسجيل: الجمعة من ٥ لـ٧ مساءً بس ===== */
-var WIN_FROM=18, WIN_TO=19.5;
-var OPEN_A=new Date(2026,11,10,0,0,0), OPEN_B=new Date(2026,11,11,19,30,0);
+/* ===== نافذة التسجيل: الجمعة من ٥ لـ٧:٣٠ مساءً بس ===== */
+var WIN_FROM=17, WIN_TO=19.5;
 function dm(dstr){var p=String(dstr||'').split('-');if(p.length<3){var d=new Date();return ('0'+d.getDate()).slice(-2)+'/'+('0'+(d.getMonth()+1)).slice(-2)+'/'+d.getFullYear()}return ('0'+p[2]).slice(-2)+'/'+('0'+p[1]).slice(-2)+'/'+p[0]}
-function winOK(d){d=d||new Date();if(d>=OPEN_A&&d<OPEN_B)return true;var h=d.getHours()+d.getMinutes()/60;return d.getDay()===5&&h>=WIN_FROM&&h<WIN_TO}
+function winOK(d){d=d||new Date();var h=d.getHours()+d.getMinutes()/60;return d.getDay()===5&&h>=WIN_FROM&&h<WIN_TO}
 function isTest(n){return /^\s*تجرب/.test(String(n||''))}
-function winMsg(){return 'الكود مش شغال دلوقتي، التسجيل من ٦ لـ٧:٣٠ يوم الجمعة'}
-function winLine(){return 'التسجيل من ٦ لـ٧:٣٠ مساءً يوم الجمعة بس'}
+function winMsg(){return 'الكود مش شغال دلوقتي، التسجيل من ٥ لـ٧:٣٠ يوم الجمعة'}
+function winLine(){return 'التسجيل من ٥ لـ٧:٣٠ مساءً يوم الجمعة بس'}
 function regState(){var d=new Date();if(winOK(d))return 'open';if(d.getDay()!==5)return 'open0';var h=d.getHours()+d.getMinutes()/60;if(h<WIN_FROM)return 'soon';return 'closed'}
-function regLine(){var st=regState();if(st==='open')return '✅ التسجيل مفتوح لحد ٧ مساءً';if(st==='closed')return '⛔ التسجيل قفل';return '⏰ التسجيل يفتح ٦:٠٠ مساءً يوم الجمعة'}
+function regLine(){var st=regState();if(st==='open')return '✅ التسجيل مفتوح لحد ٧:٣٠ مساءً';if(st==='closed')return '⛔ التسجيل قفل';return '⏰ التسجيل يفتح ٥:٠٠ مساءً يوم الجمعة'}
 
 /* ===== لوحة الأسبوع داخل شاشة الحضور ===== */
 function panel(){

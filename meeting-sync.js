@@ -19,13 +19,14 @@ function sst(o){try{localStorage.setItem(STK,JSON.stringify(o))}catch(e){}}
 function isAdmin(){try{return !!(window.LK&&LK.open&&LK.open())}catch(e){return false}}
 function toast2(m){try{toast(m)}catch(e){}}
 
-/* حماية: الخطة المشتركة عمرها ما تتمسح بحالة محلية فاضية */
+/* حماية: الخطة المشتركة عمرها ما تتمسح بحالة محلية فاضية،
+   والقالب المبدئي (tpl:true) عمره ما يكتب فوق خطة حقيقية على السيرفر. */
+function realPlan(p){return !!(p&&p.items&&p.items.length&&!p.tpl)}
 function hasPlanContent(plans){
   if(!plans||typeof plans!=='object')return false;
   var ks=Object.keys(plans);
   for(var i=0;i<ks.length;i++){
-    var p=plans[ks[i]];
-    if(p&&p.items&&p.items.length)return true;
+    if(realPlan(plans[ks[i]]))return true;
   }
   return false;
 }
@@ -33,7 +34,7 @@ function hasPlanContent(plans){
 /* آخر أسبوعين بس، ولو الحجم زاد نكتفي بواحد */
 function pack(plans){
   if(!hasPlanContent(plans))return null;
-  var ks=Object.keys(plans||{}).sort();
+  var ks=Object.keys(plans||{}).filter(function(k){return realPlan(plans[k])}).sort();
   var out={},i;
   for(i=Math.max(0,ks.length-2);i<ks.length;i++)out[ks[i]]=plans[ks[i]];
   var s=JSON.stringify(out);

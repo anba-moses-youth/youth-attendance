@@ -341,16 +341,16 @@ window.MTG={
     var d=M.x,i=M.y,p=planFor(d),it=p.items[i];if(!it)return;
     var lab=f==='n'?'اسم الفقرة':f==='w'?'اسم المسؤول':f==='t'?'التوقيت (مثال 6:30)':'المدة بالدقايق';
     var v=prompt(lab,f==='m'?String(it.m||0):(it[f]||''));if(v==null)return;
-    it[f]=(f==='m')?(+v||0):v.trim();planSave(d,p);render();
+    it[f]=(f==='m')?(+v||0):v.trim();p.tpl=false;planSave(d,p);render();
   },
   addSeg:function(d){var p=planFor(d);p.tpl=false;p.items.push({id:Math.random().toString(36).slice(2,9),t:'',n:'فقرة جديدة',w:'',m:10,f:[]});planSave(d,p);render()},
   delSeg:function(){var d=M.x,i=M.y,p=planFor(d);if(!confirm('حذف الفقرة: '+p.items[i].n+'؟'))return;
-    p.items.splice(i,1);planSave(d,p);M.H.pop();M.s='plan';M.y=null;render()},
+    p.items.splice(i,1);p.tpl=false;planSave(d,p);M.H.pop();M.s='plan';M.y=null;render()},
   mv:function(k){var d=M.x,i=M.y,p=planFor(d),j=i+k;if(j<0||j>=p.items.length)return;
-    var t=p.items[i];p.items[i]=p.items[j];p.items[j]=t;planSave(d,p);M.y=j;render()},
+    var t=p.items[i];p.items[i]=p.items[j];p.items[j]=t;p.tpl=false;planSave(d,p);M.y=j;render()},
   addF:function(){var n=prompt('اسم الملف');if(!n)return;var u=prompt('اللينك');if(!u)return;
-    var d=M.x,i=M.y,p=planFor(d);p.items[i].f=p.items[i].f||[];p.items[i].f.push({n:n.trim(),u:u.trim()});planSave(d,p);render()},
-  delF:function(j){var d=M.x,i=M.y,p=planFor(d);p.items[i].f.splice(j,1);planSave(d,p);render()},
+    var d=M.x,i=M.y,p=planFor(d);p.items[i].f=p.items[i].f||[];p.items[i].f.push({n:n.trim(),u:u.trim()});p.tpl=false;planSave(d,p);render()},
+  delF:function(j){var d=M.x,i=M.y,p=planFor(d);p.items[i].f.splice(j,1);p.tpl=false;planSave(d,p);render()},
   copy:function(d){
     var p=planFor(d),st=sts().filter(function(s){return s.date===d})[0];
     var t='🗓️ خطة اجتماع الجمعة '+dfmt(d)+(st?'\n📶 '+st.n:'')+'\n\n',tot=0;

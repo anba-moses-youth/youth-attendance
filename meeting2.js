@@ -90,8 +90,9 @@ function hub(){
     '<div class="sub" style="color:#3a3320">٤٣ يوم ممكن يغيروا حاجة فيك</div>'+
     '<div style="height:12px;background:#ffffff80;border-radius:8px;overflow:hidden;margin-top:10px"><i style="display:block;height:100%;width:'+l.pct+'%;background:#1c1c1c"></i></div>'+
     '<div class="sub" style="color:#3a3320;margin-top:6px">'+N(l.done)+' من '+N(l.tot)+' يوم · '+N(l.pct)+'٪</div></div>';
+  var ptitle=(((LD().plans||{})[nf])||{}).title||'';
   h+='<div class="card"><div class="name">الجمعة الجاية · '+dfmt(nf)+'</div>'+
-    '<div style="font-size:22px;font-weight:800;margin:4px 0">'+cs.ic+' '+E(cs.n)+'</div>'+
+    '<div style="font-size:22px;font-weight:800;margin:4px 0">'+cs.ic+' '+E(ptitle||cs.n)+'</div>'+
     '<div class="sub">٦ مساءً · كنيسة السيدة العذراء مريم</div>'+
     '<div class="row" style="margin-top:8px">'+btn('خطة الجمعة',"MTG.o('plan','"+nf+"')")+'</div></div>';
   var T=[['plan','🗓️','خطة الجمعة'],['st','🚉','محطات ٤٣'],['grp','👥','المجموعات'],['card','🎟️','الكارت والحضور']];
@@ -109,7 +110,7 @@ function planView(){
   if(mine&&myname)it=it.filter(function(i){return (i.w||'').indexOf(myname)>=0});
   var tot=0;it.forEach(function(i){tot+=(+i.m||0)});
   var h='<div class="card"><div class="row">'+btn('‹',"MTG.shift(-7)",1)+
-    '<div class="grow" style="text-align:center"><b>'+dfmt(d)+'</b><div class="sub">'+E((sts().filter(function(s){return s.date===d})[0]||{}).n||'')+'</div></div>'+
+    '<div class="grow" style="text-align:center"><b>'+dfmt(d)+'</b><div class="sub">'+E(p.title||(sts().filter(function(s){return s.date===d})[0]||{}).n||'')+'</div></div>'+
     btn('›',"MTG.shift(7)",1)+'</div></div>';
   h+='<div class="gbar"><button class="gchip'+(mine?'':' on')+'" onclick="MTG.mine(0)">الخطة كاملة</button>'+
      '<button class="gchip'+(mine?' on':'')+'" onclick="MTG.mine(1)">فقراتي'+(myname?' · '+E(myname):'')+'</button></div>';
@@ -353,7 +354,7 @@ window.MTG={
   delF:function(j){var d=M.x,i=M.y,p=planFor(d);p.items[i].f.splice(j,1);p.tpl=false;planSave(d,p);render()},
   copy:function(d){
     var p=planFor(d),st=sts().filter(function(s){return s.date===d})[0];
-    var t='🗓️ خطة اجتماع الجمعة '+dfmt(d)+(st?'\n📶 '+st.n:'')+'\n\n',tot=0;
+    var t='🗓️ خطة اجتماع الجمعة '+dfmt(d)+(st||p.title?'\n📶 '+E(p.title||st.n):'')+'\n\n',tot=0;
     p.items.forEach(function(i){t+='⏰ '+i.t+' — '+i.n+(i.w?' (مسؤول: '+i.w+')':'')+' · '+i.m+' دقيقة\n';tot+=(+i.m||0)});
     t+='\n⏳ الإجمالي: '+tot+' دقيقة';
     alert(cp(t)?'تم نسخ الخطة، الصقها في جروب الخدام':'مش قادر أنسخ');
